@@ -195,7 +195,7 @@ const wpick=o=>{const e=Object.entries(o),t=e.reduce((s,[,w])=>s+w,0);let r=Math
 const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
 const sub=n=>n>1?String(n).replace(/\d/g,d=>SUBD[d]):'',supn=n=>String(n).replace(/\d/g,d=>SUPD[d]);
 const gcd=(a,b)=>b?gcd(b,a%b):a;
-const I=v=>`<i>${v}</i>`,FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const I=v=>`<i>${v}</i>`,NB=t=>String(t).replace(/ (?=[×=→] )/g,'\u00a0').replace(/([×=→]) /g,'$1\u00a0'),FR=(a,b)=>`<span class="frac"><span>${NB(a)}</span><span>${NB(b)}</span></span>`;
 const EQ=t=>`<span class="qeq">${t.replace(/(\d) × (?=10)/g,'$1 × ').split(/ (?==)|(?<=,) (?=so )| (?=× )| (?=→ )/).map(p=>`<span class="nw">${p}</span>`).join(' ')}</span>`;
 const NA=6.022e23,SQ2=Math.SQRT2,SQ3=Math.sqrt(3);
 const deg=x=>x*180/Math.PI,rad=x=>x*Math.PI/180;
@@ -452,7 +452,7 @@ GEN.build=function(){const k=wpick({ident:2,count:3,cn:1.2,touch:1,ar:1,pack:1,s
    {p:'Which structure has the <b>lowest</b> coordination number?',a:'simple cubic',h:'CN: simple cubic 6, BCC 8, closest packing 12.',w:'Simple cubic: each atom touches only <b>6</b> neighbors, so it wastes the most space (52% filled). Polonium is the only element that crystallizes this way.'}]);
   const O=['simple cubic','body-centered cubic','cubic closest packing (face-centered cubic)','hexagonal closest packing'];
   const WN={'simple cubic':'Simple cubic is not closest packed: each atom has only 6 neighbors and 52% of space is filled.','body-centered cubic':'Body-centered cubic is not closest packed: CN 8, 68% filled.','cubic closest packing (face-centered cubic)':'Cubic closest packing (FCC) stacks layers ABCABC…, CN 12, 74% filled.','hexagonal closest packing':'Hexagonal closest packing stacks layers ABAB…, CN 12, 74% filled.'};
-  WN['face-centered cubic']='Face-centered cubic fills 74%, the most of the three cubic cells.';WN['simple cubic']=WN['simple cubic'].replace('is not closest packed: each','has 52% filled; each');
+  WN['face-centered cubic']='Face-centered cubic fills 74%, the most of the three cubic cells.';if(Q.o)WN['simple cubic']='Simple cubic fills only 52% of space: each atom has just 6 neighbors.';
   const OO=Q.o||O,wn={};OO.forEach(o=>{if(o!==Q.a)wn[o]=WN[o]});
   return mcq({sec:'10.6',topic:'Closest packing',prompt:Q.p,html:/ABCABC|ABAB/.test(Q.p)?layersSVG(/ABCABC/.test(Q.p)):'',options:OO,answer:Q.a,hint:Q.h,why:Q.w,whyNot:wn,keepOrder:1})}
  /* metal: which structure does a metal have, from n */
@@ -603,7 +603,7 @@ function defectSVG(kind){const W=300,H=200,g=40,ox=50,oy=40;let s=`<svg viewBox=
  return s+'</svg>'}
 function layersSVG(abc){/* closest-packed layers seen from the side: A, B, C offsets */const off={A:0,B:20,C:40},seq=abc?['A','B','C','A']:['A','B','A','B'];
  let s='<svg viewBox="0 0 300 170" role="img" aria-label="Stacked layers of spheres">';
- seq.forEach((L,i)=>{const y=145-i*36;for(let j=0;j<5;j++)s+=`<circle cx="${40+off[L]+j*44}" cy="${y}" r="17" fill="${L==='A'?'#6aa9e0':L==='B'?'#43b6a8':'#e0a84a'}" stroke="#2c4a5e" stroke-width="1.5"/>`;s+=`<text x="16" y="${y+6}" font-size="17" font-weight="800" fill="#22313b">${L}</text>`});
+ seq.forEach((L,i)=>{const y=145-i*36;for(let j=0;j<5;j++)s+=`<circle cx="${58+off[L]+j*44}" cy="${y}" r="17" fill="${L==='A'?'#6aa9e0':L==='B'?'#43b6a8':'#e0a84a'}" stroke="#2c4a5e" stroke-width="1.5"/>`;s+=`<text x="16" y="${y+6}" font-size="17" font-weight="800" fill="#22313b">${L}</text>`});
  return s+'</svg>'}
 /*CORE-END*/
 
@@ -719,9 +719,9 @@ function braggSVG(q,th){const W=360,H=230,D=56,k=D/q.d,lpx=q.lam*k,y1=95,y2=y1+D
  s+=`<path d="M${A1[0].toFixed(1)} ${A1[1].toFixed(1)}L${Qp[0]} ${Qp[1]}L${B1[0].toFixed(1)} ${B1[1].toFixed(1)}" fill="none" stroke="#f7c968" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;
  const dphi=2*Math.PI*2*q.d*Math.sin(T)/q.lam,I0=Math.pow(Math.cos(dphi/2),2);
  s+=`<circle cx="${W-40}" cy="28" r="16" fill="rgba(247,201,104,${(0.08+0.92*Math.pow(I0,6)).toFixed(2)})" stroke="#c99a2e" stroke-width="2"/><text x="${W-40}" y="58" font-size="11" text-anchor="middle" font-weight="800" fill="#5c6a75">detector</text>`;
- s+=`<text x="10" y="${H-6}" font-size="14" font-weight="800" fill="#22313b">θ = ${th.toFixed(1)}°</text>`;
  return s+'</svg>'}
 function braggHTML(q){return `<div class="bragg"><div id="braggsvg">${braggSVG(q,state.theta)}</div><input type="range" class="slider" id="thIn" min="3" max="85" step="0.1" value="${state.theta}" aria-label="Angle theta in degrees">
+ <div class="vctl nudge"><button type="button" data-n="-0.1" aria-label="Decrease angle 0.1 degree">− 0.1°</button><button type="button" data-n="0.1" aria-label="Increase angle 0.1 degree">+ 0.1°</button></div>
  <div class="readout" id="braggRead"></div><p class="tip">Yellow = the extra path of the lower (blue) wave: 2${I('d')} sin θ. The detector glows when the waves line up.</p></div>`}
 function paintBragg(){const q=state.q;$('braggsvg').innerHTML=braggSVG(q,state.theta);const pd=2*q.d*Math.sin(rad(state.theta));
  $('braggRead').innerHTML=`θ = ${state.theta.toFixed(1)}° · extra path 2${I('d')} sin θ = ${pd.toFixed(0)} pm = ${(pd/q.lam).toFixed(2)} λ`}
@@ -737,16 +737,16 @@ function next(){if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n)r
  if(q.cell)h+=`<div class="qbox">${viewerHTML(q)}</div>`;
  if(q.type==='mc')h+=`<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-k="${esc(o)}"><span class="L" aria-hidden="true">${i+1}</span><span>${o}</span></button>`).join('')}</div>`;
  else if(q.type==='bragg'){state.theta=Math.round((q.answer<25?q.answer+rnd(12,30):q.answer-rnd(10,18))*10)/10;h+=`<div class="qbox">${braggHTML(q)}</div>`}
- else h+=`<div class="numrow"><input id="numIn" class="num" inputmode="decimal" autocomplete="off" placeholder="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">${q.sf?`Scientific notation: type 6.02E23 or 6.02e-3. Round to <b>${q.sf} significant figures</b>.`:'Type a number.'}</p>`;
+ else h+=`<div class="numrow"><input id="numIn" class="num" inputmode="decimal" autocomplete="off" placeholder="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">${q.sf?`${(Math.abs(q.answer)>=1e5||Math.abs(q.answer)<1e-3)?'Scientific notation: type 6.02E23 or 6.02e-3. ':''}Round to <b>${q.sf} significant figures</b>.`:'Type a number.'}</p>`;
  $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=false;$(id).classList.remove('hidden')});
  $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;state.sel=b.dataset.k;$('qArea').querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);x.classList.remove('wrong')})});
  if(q.cell)mountViewer(q);
- if(q.type==='bragg'){paintBragg();$('thIn').oninput=e=>{if(state.done)return;state.theta=+e.target.value;paintBragg()}}
+ if(q.type==='bragg'){paintBragg();$('thIn').oninput=e=>{if(state.done)return;state.theta=+e.target.value;paintBragg()};$('qArea').querySelector('.nudge').onclick=e=>{const b=e.target.closest('button');if(!b||state.done)return;state.theta=Math.min(85,Math.max(3,Math.round((state.theta+ +b.dataset.n)*10)/10));$('thIn').value=state.theta;paintBragg()}}
  $('newBtn').textContent='New Question ↻';video();stats()}
 function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;ddLog(!revealed&&!state.missed,revealed?'shown':'');
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===q.answer)b.classList.add('right')});
  if($('numIn'))$('numIn').disabled=true;
- if(q.type==='bragg'){if(revealed){state.theta=Math.round(q.answer*10)/10;$('thIn').value=state.theta}paintBragg();$('thIn').disabled=true}
+ if(q.type==='bragg'){if(revealed){state.theta=Math.round(q.answer*10)/10;$('thIn').value=state.theta}paintBragg();$('thIn').disabled=true;$('qArea').querySelectorAll('.nudge button').forEach(b=>b.disabled=true)}
  if(q.cell){paintCell();if(q.cell.kinds.length===1&&$('cellinfo'))$('cellinfo').innerHTML=Object.entries(SITECOL).map(([k,c])=>`<span style="color:${shade(c,.75)}">● ${k}</span>`).join(' · ')}
  if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i){state.quiz.res.push({topic:q.topic,from:q.from,ok:!revealed&&!state.missed});state.quiz.i++}
  const rd=VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read OpenStax ${q.sec}</a>`;
