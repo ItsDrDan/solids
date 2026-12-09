@@ -131,6 +131,9 @@ for (const m of modes) for (let i = 0; i < N; i++) {
     ok(Number.isFinite(q.answer), `${m} non-finite answer (${q.topic})`);
     if (q.sf) { const sh = CP.fmt(q.answer, q.sf); ok(CP.sfCount(sh) === q.sf && Math.abs(CP.parseValue(sh) - q.answer) <= Math.abs(q.answer) * (q.tol ?? 0.01), `${m} displayed answer ${sh} would not pass (${q.topic})`); }
     (q.traps || []).forEach(([x, msg]) => ok(typeof msg === 'string' && msg.length > 5, `${m} trap without message (${q.topic})`));
+  } else if (q.type === 'stack') {
+    const w = q.answer; ok(w.length === 4 && w[0] === 'A' && (q.goal === 'hcp' ? w[2] === w[0] && w[3] === w[1] : new Set(w.slice(0, 3)).size === 3 && w[3] === w[0]), `stack key ${q.goal} ${w}`);
+    ok(q.goal === 'hcp' ? /hexagonal/.test(q.prompt) : /cubic closest/.test(q.prompt), `stack prompt matches goal ${q.goal}`);
   } else ok(q.type === 'bragg', `${m} unknown type ${q.type}`);
   if (q.cell) { ok(q.cell.atoms.every(a => q.cell.kinds[a.k]), `${m} cell atom with unknown kind (${q.topic})`); ok(q.cell.atoms.length > 0, `${m} empty cell`); }
   verify(q, m);

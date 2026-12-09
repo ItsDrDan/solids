@@ -98,6 +98,8 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 .vctl button{min-height:40px;min-width:44px;padding:4px 10px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .vctl button[data-v="l"],.vctl button[data-v="r"],.vctl button[data-v="u"]{font-size:20px}
 .vctl button[aria-pressed="true"]{background:#263840;color:#fff;border-color:#263840}
+.stackctl button{min-width:56px;font-size:18px}.stackctl button[data-s="A"]{border-color:#6aa9e0}.stackctl button[data-s="B"]{border-color:#43b6a8}.stackctl button[data-s="C"]{border-color:#e0a84a}.stackctl button:disabled{opacity:.4;cursor:default}
+.stack svg{display:block;width:100%;max-width:440px;margin:0 auto}
 .legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:800;margin-top:6px}
 .legend span{display:inline-flex;align-items:center;gap:5px}.legend i.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0003}
 .cellinfo{min-height:22px;font-size:14px;font-weight:700;color:#3b5566;margin-top:4px}
@@ -404,7 +406,14 @@ GEN.types=function(){const k=wpick({classify:4,props:2,high:1,low:1,ionicmp:1.5,
   whyNot:{'n-type':`n-type needs a dopant with MORE valence electrons than ${h} (group 15, like P or As). ${d} is in group ${dg}.`,'p-type':`p-type needs a dopant with FEWER valence electrons than ${h} (group 13, like B or Ga). ${d} is in group ${dg}.`}})};
 
 /* ===== Cell Builder (10.6) ===== */
-GEN.build=function(){const k=wpick({ident:2,count:3,cn:1.2,touch:1,ar:1,pack:1,share:1,close:1.2,metal:.8});
+GEN.build=function(){const k=wpick({ident:2,count:3,cn:1.2,touch:1,ar:1,pack:1,share:1,close:1.2,metal:.8,stack:1.3});
+ if(k==='stack'){/* build closest-packed layers: hcp = ABAB, ccp = ABCA (B and C are interchangeable for layer 2) */
+  const hcp=Math.random()<.5,ex=hcp?pick(['Magnesium','Zinc','Titanium','Cobalt']):pick(['Copper','Silver','Gold','Aluminum','Nickel']);
+  return {sec:'10.6',topic:'Stack the layers',type:'stack',goal:hcp?'hcp':'ccp',answer:hcp?'ABAB':'ABCA',
+   prompt:`<b>Stack the layers:</b> ${ex} has <b>${hcp?'hexagonal closest packing (hcp)':'cubic closest packing (ccp), whose unit cell is face-centered cubic'}</b>. Layer A is already down. Tap A, B or C to add 3 more layers in the right order.`,
+   hint:'Each new layer nestles into the dips of the layer below, using one of three positions: A, B or C. Does this structure repeat every 2 layers or every 3?',
+   why:hcp?'Hexagonal closest packing repeats every 2 layers (<b>ABAB…</b>). The 3rd layer sits right over the 1st, so looking straight down you can see through some holes. Each atom touches 12 others and 74% of space is filled.'
+          :'Cubic closest packing repeats every 3 layers (<b>ABCABC…</b>). The 3rd layer covers the holes neither earlier layer used (C), and the 4th is back over A. Its unit cell is face-centered cubic; each atom touches 12 others and 74% of space is filled.'}}
  const opts=CELLKEYS.map(c=>CELLS[c].name),cellWN={'simple cubic':'Simple cubic has atoms only at the 8 corners.','body-centered cubic':'Body-centered cubic has the 8 corners plus one atom in the very center of the cube.','face-centered cubic':'Face-centered cubic has the 8 corners plus one atom in the center of each of the 6 faces.'};
  if(k==='ident'){const c=pick(CELLKEYS);const wn={};opts.forEach(o=>{if(o!==CELLS[c].name)wn[o]=cellWN[o]+' Turn the cell and look again.'});
   return mcq({sec:'10.6',topic:'Name the cubic cell',prompt:'Which cubic unit cell is this? Drag it to turn it.',cell:{atoms:cellAtoms(c).map(p=>({p,k:0})),kinds:[{lab:'metal atom',col:'#6aa9e0'}],space:c},
@@ -596,6 +605,18 @@ function layersSVG(abc){/* closest-packed layers seen from the side: A, B, C off
  let s='<svg viewBox="0 0 300 170" role="img" aria-label="Stacked layers of spheres">';
  seq.forEach((L,i)=>{const y=145-i*36;for(let j=0;j<5;j++)s+=`<circle cx="${58+off[L]+j*44}" cy="${y}" r="17" fill="${L==='A'?'#6aa9e0':L==='B'?'#43b6a8':'#e0a84a'}" stroke="#2c4a5e" stroke-width="1.5"/>`;s+=`<text x="16" y="${y+6}" font-size="17" font-weight="800" fill="#22313b">${L}</text>`});
  return s+'</svg>'}
+const LCOL={A:'#6aa9e0',B:'#43b6a8',C:'#e0a84a'};
+function stackSVG(seq){/* left: looking down on the stack; right: side view, bottom layer first */
+ const a=30,h=a*Math.sqrt(3)/2,OFF={A:[0,0],B:[a/2,a*Math.sqrt(3)/6],C:[a,a*Math.sqrt(3)/3]};
+ let s=`<svg viewBox="0 0 356 196" role="img" aria-label="Closest-packed layers: ${seq.join(' ')}"><defs><clipPath id="stk"><rect x="6" y="6" width="160" height="150" rx="14"/></clipPath></defs>`;
+ s+='<rect x="6" y="6" width="160" height="150" rx="14" fill="#f4f8fc" stroke="#cfdbe6" stroke-width="2"/><g clip-path="url(#stk)">';
+ seq.forEach((L,n)=>{const [dx,dy]=OFF[L];for(let j=-1;j<7;j++)for(let i=-3;i<8;i++){const x=6+i*a+j*a/2+dx,y=12+j*h+dy;if(x<-a||x>200||y<-a||y>190)continue;
+   s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(a*0.44).toFixed(1)}" fill="${LCOL[L]}" fill-opacity="${n===seq.length-1?1:.9}" stroke="#2c4a5e" stroke-width="1.3"/>`}});
+ s+='</g><text x="86" y="176" font-size="13" font-weight="700" fill="#5b6872" text-anchor="middle">looking down</text>';
+ const sw=26;seq.forEach((L,i)=>{const y=150-i*(sw+2),o={A:0,B:13,C:26}[L];for(let j=0;j<5;j++)s+=`<circle cx="${(206+o+j*sw).toFixed(1)}" cy="${y}" r="${sw/2-1}" fill="${LCOL[L]}" stroke="#2c4a5e" stroke-width="1.3"/>`;
+   s+=`<text x="179" y="${y+5}" font-size="15" font-weight="800" fill="#22313b">${L}</text>`});
+ for(let i=seq.length;i<4;i++){const y=150-i*(sw+2);s+=`<rect x="196" y="${y-sw/2}" width="${5*sw+26}" height="${sw-2}" rx="8" fill="none" stroke="#cfdbe6" stroke-width="2" stroke-dasharray="5 4"/>`}
+ return s+'<text x="266" y="176" font-size="13" font-weight="700" fill="#5b6872" text-anchor="middle">side view</text></svg>'}
 /*CORE-END*/
 
 const REFERENCE=[
@@ -609,7 +630,7 @@ const REFERENCE=[
  ['Types of solids','<table><tr><td><b>ionic</b></td><td>ions; hard, brittle, high mp, conducts when melted or dissolved</td></tr><tr><td><b>metallic</b></td><td>metal atoms in a sea of electrons; malleable, conducts</td></tr><tr><td><b>network</b></td><td>covalent bonds throughout; very hard, very high mp (diamond, SiO₂, SiC)</td></tr><tr><td><b>molecular</b></td><td>molecules held by IMFs; soft, low mp</td></tr></table>']];
 const TOUR_STEPS=[
  ['#modes','Pick a mode: Types of Solids, Cell Builder, Cell Math, Ionic Crystals, X-ray Lab, or a 10-question Skill Check with a study plan.'],
- ['#qArea','Answer here. Drag a 3-D unit cell to turn it, and tap an atom to see how much of it is inside the cell.'],
+ ['#qArea','Answer here. Drag a 3-D unit cell to turn it, and tap an atom to see how much of it is inside the cell. In Stack the layers, tap A, B or C to build closest-packed layers (↶ Undo takes one back).'],
  ['.btnrow','Check your answer. 💡 Hint gives a clue; 👀 Show Answer reveals it (no point). Then tap Next question, or New Question ↻ at the top to skip.'],
  ['#refPanel','Open the Reference for the cubic cells, the density equation, holes, ionic structures and Bragg\'s law.'],
  ['#videoPanel','Watch the matching Dr. Dan video, or read the OpenStax section.'],
@@ -714,6 +735,9 @@ function braggSVG(q,th){const W=360,H=230,D=56,k=D/q.d,lpx=q.lam*k,y1=95,y2=y1+D
 function braggHTML(q){return `<div class="bragg"><div id="braggsvg">${braggSVG(q,state.theta)}</div><input type="range" class="slider" id="thIn" min="3" max="85" step="0.1" value="${state.theta}" aria-label="Angle theta in degrees">
  <div class="vctl nudge"><button type="button" data-n="-0.1" aria-label="Decrease angle 0.1 degree">− 0.1°</button><button type="button" data-n="0.1" aria-label="Increase angle 0.1 degree">+ 0.1°</button></div>
  <div class="readout" id="braggRead"></div><p class="tip">Yellow = the extra path of the lower (blue) wave: 2${I('d')} sin θ. The detector glows when the waves line up.</p></div>`}
+function paintStack(){const st=state.stack,n=st.length,top=st[n-1];$('stacksvg').innerHTML=stackSVG(st);
+ $('qArea').querySelectorAll('.stackctl button').forEach(b=>{b.disabled=state.done||(b.dataset.s==='undo'?n<2:(n>=4||b.dataset.s===top))});
+ $('stackMsg').innerHTML=state.done?`Your stack: <b>${st.join(' ')}</b>`:n<4?`Layer ${n+1} of 4: tap its position. (${top} is greyed out: a layer can't sit straight on top of the same spots; it nestles into the dips.)`:`Stack: <b>${st.join(' ')}</b>. Tap Check Answer, or Undo to change it.`}
 function paintBragg(){const q=state.q;$('braggsvg').innerHTML=braggSVG(q,state.theta);const pd=2*q.d*Math.sin(rad(state.theta));
  $('braggRead').innerHTML=`θ = ${state.theta.toFixed(1)}° · extra path 2${I('d')} sin θ = ${pd.toFixed(0)} pm = ${(pd/q.lam).toFixed(2)} λ`}
 
@@ -727,16 +751,20 @@ function next(){if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n)r
  let h=(state.mode==='quiz'?`<span class="qnum">Question ${state.quiz.i+1} of ${state.quiz.n}</span>`:'')+`<p class="prompt">${q.prompt}</p>${q.html?`<div class="qbox">${q.html}</div>`:''}`;
  if(q.cell)h+=`<div class="qbox">${viewerHTML(q)}</div>`;
  if(q.type==='mc')h+=`<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-k="${esc(o)}"><span class="L" aria-hidden="true">${i+1}</span><span>${o}</span></button>`).join('')}</div>`;
+ else if(q.type==='stack'){state.stack=['A'];h+=`<div class="qbox stack"><div id="stacksvg"></div><div class="vctl stackctl">${['A','B','C'].map(L=>`<button type="button" data-s="${L}" aria-label="Add a layer in position ${L}">${L}</button>`).join('')}<button type="button" data-s="undo">↶ Undo</button></div><p class="tip" id="stackMsg"></p></div>`}
  else if(q.type==='bragg'){state.theta=Math.round((q.answer<25?q.answer+rnd(12,30):q.answer-rnd(10,18))*10)/10;h+=`<div class="qbox">${braggHTML(q)}</div>`}
  else h+=`<div class="numrow"><input id="numIn" class="num" inputmode="decimal" autocomplete="off" placeholder="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">${q.sf?`${(Math.abs(q.answer)>=1e5||Math.abs(q.answer)<1e-3)?'Scientific notation: type 6.02E23 or 6.02e-3. ':''}Round to <b>${q.sf} significant figures</b>.`:'Type a number.'}</p>`;
  $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=false;$(id).classList.remove('hidden')});
  $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;state.sel=b.dataset.k;$('qArea').querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);x.classList.remove('wrong')})});
  if(q.cell)mountViewer(q);
+ if(q.type==='stack'){paintStack();$('qArea').querySelector('.stackctl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||state.done)return;const L=b.dataset.s;
+   if(L==='undo'){if(state.stack.length>1)state.stack.pop()}else if(state.stack.length<4&&L!==state.stack[state.stack.length-1])state.stack.push(L);fb('','');paintStack()}}
  if(q.type==='bragg'){paintBragg();$('thIn').oninput=e=>{if(state.done)return;state.theta=+e.target.value;paintBragg()};$('qArea').querySelector('.nudge').onclick=e=>{const b=e.target.closest('button');if(!b||state.done)return;state.theta=Math.min(85,Math.max(3,Math.round((state.theta+ +b.dataset.n)*10)/10));$('thIn').value=state.theta;paintBragg()}}
  $('newBtn').textContent='New Question ↻';video();stats()}
 function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;ddLog(!revealed&&!state.missed,revealed?'shown':'');
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===q.answer)b.classList.add('right')});
  if($('numIn'))$('numIn').disabled=true;
+ if(q.type==='stack'){if(revealed)state.stack=q.answer.split('');paintStack()}
  if(q.type==='bragg'){if(revealed){state.theta=Math.round(q.answer*10)/10;$('thIn').value=state.theta}paintBragg();$('thIn').disabled=true;$('qArea').querySelectorAll('.nudge button').forEach(b=>b.disabled=true)}
  if(q.cell){paintCell();if(q.cell.kinds.length===1&&$('cellinfo'))$('cellinfo').innerHTML=Object.entries(SITECOL).filter(([k])=>q.cell.atoms.some(x=>siteOf(x.p)===k)).map(([k,c])=>`<span style="color:${shade(c,.75)}">● ${k}</span>`).join(' · ')}
  if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i){state.quiz.res.push({topic:q.topic,from:q.from,ok:!revealed&&!state.missed});state.quiz.i++}
@@ -747,6 +775,9 @@ function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEa
  $('nextBottom').textContent=last?'See my results →':'Next question →';$('nextBottom').classList.remove('hidden');$('newBtn').textContent=last?'See results →':'New Question ↻'}
 function check(){if(state.done)return;const q=state.q;if(!q)return;
  if(q.type==='mc'){if(!state.sel)return fb('bad','Choose an answer first.');if(state.sel!==q.answer){$('qArea').querySelector(`.opt[data-k="${CSS.escape(state.sel)}"]`)?.classList.add('wrong');const pk=state.sel;state.sel=null;return miss('',(q.whyNot&&q.whyNot[pk]?'🔎 '+q.whyNot[pk]+'<br>':'🔎 Not quite. ')+'💡 '+q.hint)}return finish(false)}
+ if(q.type==='stack'){const st=state.stack;if(st.length<4)return fb('bad','Add all 4 layers first: tap A, B or C.');const w=st.join(''),isH=w[2]===w[0]&&w[3]===w[1],isC=new Set(st.slice(0,3)).size===3&&w[3]===w[0];
+  if(q.goal==='hcp'?isH:isC)return finish(false);
+  return miss('',isH?`🔎 ${st.join(' ')} repeats every 2 layers: that is hexagonal packing. Cubic closest packing repeats every 3 layers. Tap Undo and try again.`:isC?`🔎 ${st.join(' ')} repeats every 3 layers: that is cubic packing. Hexagonal closest packing repeats every 2. Tap Undo and try again.`:`🔎 ${st.join(' ')} has no repeating pattern. Real closest-packed crystals repeat the same way all the way up. 💡 ${q.hint}`)}
  if(q.type==='bragg'){const th=state.theta;if(Math.abs(th-q.answer)<=0.4)return finish(false);
   const pd=2*q.d*Math.sin(rad(th)),m=pd/q.lam,nn=Math.round(m);
   if(Math.abs(m-nn)<0.03&&nn>=1&&nn!==q.n)return miss('order',`🔎 That is a bright spot, but it is the n = ${nn} one (2${I('d')} sin θ = ${nn}λ). Find the n = ${q.n} spot.`);
@@ -798,7 +829,7 @@ function audit(n=200){const bad=[],note=m=>{if(bad.length<40)bad.push(m)};
    if(q.type==='mc'){if(!q.options.includes(q.answer))note(m.id+': answer not in options ('+q.answer+')');if(new Set(q.options).size!==q.options.length)note(m.id+': duplicate options');if(q.options.length<2)note(m.id+': too few options');
     q.options.forEach(o=>{if(o!==q.answer&&!(q.whyNot&&q.whyNot[o]))note(m.id+': no why-not for '+o)})}
    else if(q.type==='num'){if(!Number.isFinite(q.answer))note(m.id+': non-finite answer');else if(q.sf){const sh=fmt(q.answer,q.sf);if(sfCount(sh)!==q.sf||Math.abs(parseNum(sh)-q.answer)>Math.abs(q.answer)*(q.tol??0.01))note(m.id+': displayed answer '+sh+' would not pass')}}
-   else if(q.type!=='bragg')note(m.id+': unknown type '+q.type)}}
+   else if(q.type!=='bragg'&&q.type!=='stack')note(m.id+': unknown type '+q.type)}}
  return bad.length?bad:'OK · '+(MODES.length-1)+' modes × '+n+' questions'}
 buildModes();renderJ();if(state.mode==='quiz')startQuiz();next();
 if(window.ddTour)ddTour.init({id:'solids',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!deep});
