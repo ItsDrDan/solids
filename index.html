@@ -186,7 +186,7 @@ const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
 const sub=n=>n>1?String(n).replace(/\d/g,d=>SUBD[d]):'',supn=n=>String(n).replace(/\d/g,d=>SUPD[d]);
 const gcd=(a,b)=>b?gcd(b,a%b):a;
 const I=v=>`<i>${v}</i>`,NB=t=>String(t).replace(/ (?=[×=→] )/g,'\u00a0').replace(/([×=→]) /g,'$1\u00a0'),FR=(a,b)=>`<span class="frac"><span>${NB(a)}</span><span>${NB(b)}</span></span>`;
-const EQ=t=>`<span class="qeq">${t.replace(/(\d) × (?=10)/g,'$1 × ').split(/ (?==)|(?<=,) (?=so )| (?=× )| (?=→ )/).map(p=>`<span class="nw">${p}</span>`).join(' ')}</span>`;
+const EQ=t=>`<span class="qeq">${t.replace(/(\d) × (?=10)/g,'$1 × ').replace(/, so /g,',\u0001so ').split(/\u0001| (?==)| (?=× )| (?=→ )/).map(p=>`<span class="nw">${p}</span>`).join(' ')}</span>`;
 const NA=6.022e23,SQ2=Math.SQRT2,SQ3=Math.sqrt(3);
 const deg=x=>x*180/Math.PI,rad=x=>x*Math.PI/180;
 const s3=x=>Number(x.toPrecision(3));
@@ -205,6 +205,7 @@ const METALS=[['Po','polonium','sc',168,209.0],
  ['Ba','barium','bcc',219,137.3],['V','vanadium','bcc',132,50.94],['Cr','chromium','bcc',125,52.00],['Fe','iron','bcc',124,55.85],['Mo','molybdenum','bcc',136,95.95],['W','tungsten','bcc',137,183.8],
  ['Al','aluminum','fcc',143,26.98],['Ca','calcium','fcc',197,40.08],['Ni','nickel','fcc',124,58.69],['Cu','copper','fcc',128,63.55],['Sr','strontium','fcc',214,87.62],['Pd','palladium','fcc',137,106.4],
  ['Ag','silver','fcc',144,107.9],['Ir','iridium','fcc',136,192.2],['Pt','platinum','fcc',139,195.1],['Au','gold','fcc',144,197.0],['Pb','lead','fcc',175,207.2]];
+const MS=x=>x.toPrecision(4);         /* molar mass shown to 4 sig figs: 52.00, 209.0 */
 const densOf=(n,M,a)=>n*M/(NA*Math.pow(a*1e-10,3));        /* a in pm → g/cm³ */
 const aFromDens=(n,M,d)=>Math.cbrt(n*M/(NA*d))*1e10;        /* pm */
 
@@ -254,7 +255,7 @@ const STRUCTS=[
  {id:'reo3',name:'ReO₃',sp:[['Re',CORN],['O',EDGE]],f:'ReO₃'},
  {id:'tio2',name:'rutile (TiO₂)',sp:[['Ti',CORN.concat(BODY)],['O',[[.3,.3,0],[.7,.7,0],[.3,.3,1],[.7,.7,1],[.8,.2,.5],[.2,.8,.5]]]],f:'TiO₂'},
  {id:'srtio3',name:'perovskite (SrTiO₃)',sp:[['Sr',CORN],['Ti',BODY],['O',FACE]],f:'SrTiO₃'},
- {id:'cu3au',name:'Cu₃Au alloy',sp:[['Au',CORN],['CuM',FACE]],f:'Cu₃Au'}];
+ {id:'cu3au',name:'Cu₃Au alloy',sp:[['CuM',FACE],['Au',CORN]],f:'Cu₃Au'}];
 const symOf=k=>k==='CuM'?'Cu':k;
 function fml(parts){return parts.map(([s,n])=>s+sub(n)).join('')}
 function ratioOf(counts){const g=counts.reduce((a,b)=>gcd(a,b));return counts.map(c=>c/g)}
@@ -299,7 +300,7 @@ const SOLIDS=[
  ['silver chloride','AgCl','ionic',455],['ammonium chloride','NH₄Cl','ionic',null],['sodium iodide','NaI','ionic',661],['potassium chloride','KCl','ionic',770],
  ['copper','Cu','metallic',1085],['iron','Fe','metallic',1538],['sodium','Na','metallic',98],['aluminum','Al','metallic',660],['tungsten','W','metallic',3422],
  ['silver','Ag','metallic',962],['gold','Au','metallic',1064],['magnesium','Mg','metallic',650],['lead','Pb','metallic',327],['nickel','Ni','metallic',1455],
- ['diamond','C','network',null],['graphite','C','network',null],['quartz','SiO₂','network',1713],['silicon carbide','SiC','network',2730],['silicon','Si','network',1414],
+ ['diamond','C','network',null],['graphite','C','network',null],['quartz','SiO₂','network',1713],['silicon carbide','SiC','network',null],['silicon','Si','network',1414],
  ['boron nitride','BN','network',null],['germanium','Ge','network',938],
  ['ice','H₂O','molecular',0],['dry ice','CO₂','molecular',null],['iodine','I₂','molecular',114],['sulfur','S₈','molecular',115],['white phosphorus','P₄','molecular',44],
  ['sucrose (table sugar)','C₁₂H₂₂O₁₁','molecular',186],['naphthalene (mothballs)','C₁₀H₈','molecular',80],['solid argon','Ar','molecular',-189],['solid methane','CH₄','molecular',-182],
@@ -367,12 +368,12 @@ GEN.types=function(){const k=wpick({classify:4,props:2,high:1,low:1,ionicmp:1.5,
   const t=pick(TYPEKEYS),d=pick(D[t]);const WN={ionic:'Ionic solids are hard and brittle, melt high, and conduct only when melted or dissolved.',metallic:'Metallic solids are shiny, bend instead of breaking, and conduct even as a solid.',network:'Covalent network solids are very hard and melt very high, and usually do not conduct.',molecular:'Molecular solids are soft, melt low, and do not conduct.'};
   const wn={};TYPEKEYS.forEach(x=>{if(x!==t)wn[tName(x)]=WN[x]+' Does that match every clue here?'});
   return mcq({sec:'10.5',video:'bonds',topic:'Properties of solids',prompt:'Which type of solid fits this description?',html:`<b>${d}</b>`,options:opts4,answer:tName(t),
-   hint:'Use the clues: conducts as a solid → metallic; conducts only when melted → ionic; very hard and very high melting → network; soft and low melting → molecular.',why:`${TYPES[t].n[0].toUpperCase()+TYPES[t].n.slice(1)}s are ${TYPES[t].props}.`,whyNot:wn})}
+   hint:'Ask two questions: does it conduct electricity (as a solid, or only when melted)? Is it hard and high-melting, or soft and low-melting?',why:`${TYPES[t].n[0].toUpperCase()+TYPES[t].n.slice(1)}s are ${TYPES[t].props}.`,whyNot:wn})}
  if(k==='high'||k==='low'){const hi=k==='high';
   for(let tries=0;tries<400;tries++){const set=TYPEKEYS.map(t=>pick(SOLIDS.filter(s=>s[2]===t&&s[3]!==null&&s[0]!=='tungsten'&&(hi?(t!=='ionic'||s[3]<1500):(s[3]>150||t==='molecular')))));
    const srt=set.slice().sort((a,b)=>b[3]-a[3]);const best=hi?srt[0]:srt[3],next=hi?srt[1]:srt[2];if(Math.abs(best[3]-next[3])<250)continue;
    if(hi&&best[2]!=='network')continue;if(!hi&&best[2]!=='molecular')continue;
-   const wn={};set.forEach(s=>{if(s!==best)wn[sName(s)]=`${sName(s)} is a ${tName(s[2])} (${s[3]===null?'':'melts at '+degC(s[3])}). ${hi?'Something else needs more energy to melt.':'Something else melts lower.'}`});
+   const wn={};set.forEach(s=>{if(s!==best)wn[sName(s)]=`${sName(s)} is ${/^[aeiou]/.test(tName(s[2]))?'an':'a'} ${tName(s[2])} (${s[3]===null?'':'melts at '+degC(s[3])}). ${hi?'Something else needs more energy to melt.':'Something else melts lower.'}`});
    return mcq({sec:'10.5',video:'mp',topic:hi?'Highest melting point':'Lowest melting point',prompt:`Which solid has the ${hi?'<b>highest</b>':'<b>lowest</b>'} melting point?`,options:set.map(sName),answer:sName(best),
     hint:hi?'Name the type of each solid. Melting a covalent network means breaking covalent bonds all through the crystal, which usually takes more energy than separating ions or metal atoms.':'Name the type of each solid. Which one is held only by weak intermolecular forces?',
     why:`${sName(best)} is a <b>${tName(best[2])}</b>. ${hi?(best[2]==='network'?'Melting it means breaking covalent bonds all through the crystal.':'Its ions have large charges, so the attractions are very strong.'):'Only weak intermolecular forces hold its particles together.'} Melting points: ${srt.map(s=>`${sName(s)} ${degC(s[3])}`).join('; ')}.`,whyNot:wn})}}
@@ -381,7 +382,7 @@ GEN.types=function(){const k=wpick({classify:4,props:2,high:1,low:1,ionicmp:1.5,
   const charge2=['MgO','CaO'].includes(best[1]);const wn={};ss.forEach(s=>{if(s!==best)wn[sName(s)]=`${sName(s)} melts at ${degC(s[3])}. Compare the ion charges first, then the ion sizes.`});
   return mcq({sec:'10.5',video:'lattice',topic:'Ionic melting points',prompt:'All three are ionic solids. Which has the <b>highest</b> melting point?',options:ss.map(sName),answer:sName(best),
    hint:'Stronger attraction between ions → higher melting point. Bigger charges matter most; smaller ions (closer together) come next.',
-   why:charge2?`${sName(best)} has 2+ and 2− ions. Doubling both charges makes the attraction about 4 times stronger than in a 1+/1− salt. Melting points: ${ss.map(s=>`${s[1]} ${degC(s[3])}`).join('; ')}.`:`All are 1+/1− salts, so size decides: ${best[1]} has the smallest ions, which sit closest together and attract most strongly. Melting points: ${ss.map(s=>`${s[1]} ${degC(s[3])}`).join('; ')}.`,whyNot:wn})}
+   why:charge2?`${sName(best)} has 2+ and 2− ions. Doubling both charges makes the attraction about 4 times stronger than between 1+ and 1− ions. Melting points: ${ss.map(s=>`${s[1]} ${degC(s[3])}`).join('; ')}.`:`All are 1+/1− salts, so size decides: ${best[1]} has the smallest ions, which sit closest together and attract most strongly. Melting points: ${ss.map(s=>`${s[1]} ${degC(s[3])}`).join('; ')}.`,whyNot:wn})}
  if(k==='concept'){const c=pick(T_CONCEPT);return mcq({sec:'10.5',video:c.video,topic:c.topic,prompt:c.prompt,options:[c.answer,...Object.keys(c.wrong)],answer:c.answer,hint:c.hint,why:c.why,whyNot:c.wrong})}
  if(k==='amor'){const A=[['window glass','amorphous'],['obsidian (volcanic glass)','amorphous'],['rubber','amorphous'],['acrylic plastic (Plexiglas)','amorphous'],['a clear polystyrene cup','amorphous'],['cotton candy (glassy sugar)','amorphous'],
    ['quartz','crystalline'],['table salt','crystalline'],['ice','crystalline'],['sugar crystals','crystalline'],['copper wire','crystalline'],['diamond','crystalline']];const s=pick(A);
@@ -429,17 +430,17 @@ GEN.build=function(){const k=wpick({ident:2,count:3,cn:1.2,touch:1,ar:1,pack:1,s
    hint:'Find the line where atoms touch. Edge = a, face diagonal = √2 a, body diagonal = √3 a.',why:c==='sc'?`Atoms touch along an edge: ${EQ(`${I('a')} = ${I('r')} + ${I('r')} = 2${I('r')}`)}`:c==='bcc'?`Atoms touch along the body diagonal (√3 ${I('a')}), which holds 4 radii:${EQ(`√3 ${I('a')} = 4${I('r')}, so ${I('a')} = ${FR('4'+I('r'),'√3')}`)}`:`Atoms touch along a face diagonal (√2 ${I('a')}), which holds 4 radii:${EQ(`√2 ${I('a')} = 4${I('r')}, so ${I('a')} = 2√2 ${I('r')}`)}`,whyNot:wn,keepOrder:1})}
  if(k==='pack'){const c=pick(CELLKEYS),C=CELLS[c];const P={sc:'52%',bcc:'68%',fcc:'74%'},ans=P[c];const wn={'52%':'52% is simple cubic: lots of empty space.','68%':'68% is body-centered cubic.','74%':'74% is closest packing (FCC/ccp and hcp), the most possible for equal spheres.','34%':'34% is far too little for any of the cubic metal cells (that is the diamond structure).'};delete wn[ans];
   return mcq({sec:'10.6',topic:'Packing efficiency',prompt:`About what percent of the space in a <b>${C.name}</b> cell is filled by atoms?`,cell:{atoms:cellAtoms(c).map(p=>({p,k:0})),kinds:[{lab:'atom',col:'#6aa9e0'}],space:c,spaceOn:1},options:['34%','52%','68%','74%'],answer:ans,
-   hint:'More atoms packed into the cell → more space filled. Simple cubic < body-centered < face-centered.',why:`${C.name[0].toUpperCase()+C.name.slice(1)}: about <b>${ans}</b> of the space is filled. Order: simple cubic 52% < BCC 68% < FCC 74%.`,whyNot:wn,keepOrder:1})}
+   hint:'More atoms packed into the same cube → more space filled. Count the atoms in this cell.',why:`${C.name[0].toUpperCase()+C.name.slice(1)}: about <b>${ans}</b> of the space is filled. Order: simple cubic 52% < BCC 68% < FCC 74%.`,whyNot:wn,keepOrder:1})}
  if(k==='share'){const s=pick(['corner','edge','face','inside']);const ps=s==='corner'?CORN.concat(FACE):s==='edge'?CORN.concat(EDGE):s==='face'?CORN.concat(FACE):CORN.concat(BODY);
   const target=s==='corner'?[1,1,1]:s==='edge'?[.5,1,1]:s==='face'?[.5,.5,1]:[.5,.5,.5];const atoms=ps.map(p=>({p,k:0,hl:p.join()===target.join()?1:0}));
   const ans=SHTXT[s];const wn={'1/8':'1/8 is a corner atom: 8 cubes meet at a corner.','1/4':'1/4 is an edge atom: 4 cubes share an edge.','1/2':'1/2 is a face atom: 2 cubes share a face.','1':'1 is an atom fully inside the cell.'};delete wn[ans];
   return mcq({sec:'10.6',topic:'Shared atoms',prompt:'What fraction of the <b>gold-ringed atom</b> lies inside this unit cell?',cell:{atoms,kinds:[{lab:'atom',col:'#6aa9e0'}],noTap:1},options:['1/8','1/4','1/2','1'],answer:ans,
    hint:'How many unit cells meet at that spot? Corner: 8 cubes. Edge: 4 cubes. Face: 2 cubes.',why:`That atom sits ${s==='inside'?'fully inside the cell':'on a '+s}, so <b>${ans}</b> of it belongs to this cell.`,whyNot:wn,keepOrder:1})}
  if(k==='close'){const Q=pick([
-   {p:'Closest-packed layers stacked in an <b>ABCABC…</b> pattern make which structure?',a:'cubic closest packing (face-centered cubic)',h:'ABAB is hexagonal; ABCABC is cubic.',w:'ABCABC stacking gives <b>cubic closest packing</b>, whose unit cell is face-centered cubic. Each atom touches 12 others and 74% of space is filled.'},
-   {p:'Closest-packed layers stacked in an <b>ABAB…</b> pattern make which structure?',a:'hexagonal closest packing',h:'ABAB is hexagonal; ABCABC is cubic.',w:'ABAB stacking gives <b>hexagonal closest packing</b> (hcp), as in Mg, Zn and Ti. CN = 12 and 74% of space is filled, the same as ccp.'},
+   {p:'Closest-packed layers stacked in an <b>ABCABC…</b> pattern make which structure?',a:'cubic closest packing (face-centered cubic)',h:'Count the different layer positions before the pattern repeats. Then look at the drawing: which arrangement lines up with the corners of a cube?',w:'ABCABC stacking gives <b>cubic closest packing</b>, whose unit cell is face-centered cubic. Each atom touches 12 others and 74% of space is filled.'},
+   {p:'Closest-packed layers stacked in an <b>ABAB…</b> pattern make which structure?',a:'hexagonal closest packing',h:'Count the different layer positions before the pattern repeats. Then look at the drawing: which arrangement lines up with the corners of a cube?',w:'ABAB stacking gives <b>hexagonal closest packing</b> (hcp), as in Mg, Zn and Ti. CN = 12 and 74% of space is filled, the same as ccp.'},
    {p:'Which <b>cubic</b> unit cell fills the most space with identical spheres?',a:'face-centered cubic',o:['simple cubic','body-centered cubic','face-centered cubic'],h:'Rank the packing: 52%, 68%, 74%.',w:'Face-centered cubic (cubic closest packing) fills <b>74%</b> of space, the most possible (hcp ties it, but hcp is not cubic). BCC fills 68%, simple cubic 52%.'},
-   {p:'Which structure has the <b>lowest</b> coordination number?',a:'simple cubic',h:'CN: simple cubic 6, BCC 8, closest packing 12.',w:'Simple cubic: each atom touches only <b>6</b> neighbors, so it wastes the most space (52% filled). Polonium is the only element that crystallizes this way.'}]);
+   {p:'Which structure has the <b>lowest</b> coordination number?',a:'simple cubic',h:'Picture one atom and count the atoms touching it. Which structure touches only along the cube edges?',w:'Simple cubic: each atom touches only <b>6</b> neighbors, so it wastes the most space (52% filled). Polonium is the only element that crystallizes this way.'}]);
   const O=['simple cubic','body-centered cubic','cubic closest packing (face-centered cubic)','hexagonal closest packing'];
   const WN={'simple cubic':'Simple cubic is not closest packed: each atom has only 6 neighbors and 52% of space is filled.','body-centered cubic':'Body-centered cubic is not closest packed: CN 8, 68% filled.','cubic closest packing (face-centered cubic)':'Cubic closest packing (FCC) stacks layers ABCABC…, CN 12, 74% filled.','hexagonal closest packing':'Hexagonal closest packing stacks layers ABAB…, CN 12, 74% filled.'};
   WN['face-centered cubic']='Face-centered cubic fills 74%, the most of the three cubic cells.';if(Q.o)WN['simple cubic']='Simple cubic fills only 52% of space: each atom has just 6 neighbors.';
@@ -448,7 +449,7 @@ GEN.build=function(){const k=wpick({ident:2,count:3,cn:1.2,touch:1,ar:1,pack:1,s
  /* metal: which structure does a metal have, from n */
  const m=pick(METALS.filter(x=>x[2]!=='sc')),C=CELLS[m[2]];const wn={};CELLKEYS.forEach(c=>{if(c!==m[2])wn[CELLS[c].name]=`${CELLS[c].name[0].toUpperCase()+CELLS[c].name.slice(1)} has ${CELLS[c].n} atom${CELLS[c].n>1?'s':''} per cell and CN ${CELLS[c].cn}.`});
  return mcq({sec:'10.6',topic:'Name the cubic cell',prompt:`A metal's cubic unit cell holds <b>${C.n} atoms</b>, and each atom touches <b>${C.cn}</b> others. Which unit cell is it?`,options:opts,answer:C.name,
-  hint:'Simple cubic: 1 atom, CN 6. BCC: 2 atoms, CN 8. FCC: 4 atoms, CN 12.',why:`${C.n} atoms per cell and CN ${C.cn}: <b>${C.name}</b> (like ${m[1]}).`,whyNot:wn,keepOrder:1})};
+  hint:'Picture each cell. Count corners (1/8 each), face centers (1/2 each) and a body center (1). Which cell gives that many atoms?',why:`${C.n} atoms per cell and CN ${C.cn}: <b>${C.name}</b> (like ${m[1]}).`,whyNot:wn,keepOrder:1})};
 
 /* ===== Cell Math (10.6) ===== */
 const mName=m=>`${m[1]} (${m[0]})`;
@@ -460,13 +461,13 @@ GEN.math=function(){const k=wpick({edge:1,radius:1,dens:1.4,rdens:1,which:1,cell
  if(k==='radius'){const a=s3(C.aOf(r)),rr=C.rOf(a);return {sec:'10.6',topic:'Radius from edge length',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} crystallizes in a ${C.name} unit cell with an edge length of ${F(a)} pm. What is the atomic radius?`,answer:rr,sf:3,tol:0.006,unit:'pm',
   hint:`Start from ${C.aTxt} and solve for ${I('r')}.`,why:`From ${C.aTxt}:${EQ(`${C.rWork(a)} = <b>${F(rr)} pm</b>`)}`,
   traps:CELLKEYS.filter(c=>c!==m[2]).map(c=>[CELLS[c].rOf(a),`🔎 That uses the ${CELLS[c].name} relation. This cell is ${C.name}: ${C.aTxt}.`])}}
- if(k==='dens'){const a=C.aOf(r),d=densOf(C.n,M,a);return {sec:'10.6',topic:'Density of a metal',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${M} g/mol) has a ${C.name} unit cell and an atomic radius of ${r} pm. What is its density?`,answer:d,sf:3,tol:0.012,unit:'g/cm³',
+ if(k==='dens'){const a=C.aOf(r),d=densOf(C.n,M,a);return {sec:'10.6',topic:'Density of a metal',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${MS(M)} g/mol) has a ${C.name} unit cell and an atomic radius of ${r} pm. What is its density?`,answer:d,sf:3,tol:0.012,unit:'g/cm³',
   hint:`① ${C.aTxt} ② volume = ${I('a')}³ in cm³ (1 pm = 10⁻¹⁰ cm) ③ mass of the cell = ${C.n} atom${C.n>1?'s':''} × ${FR(I('M'),I('N')+'<sub>A</sub>')} ④ density = mass ÷ volume.`,
-  why:`${EQ(`${I('a')} = ${F(a)} pm = ${F(a*1e-10)} cm`)}${EQ(`${I('V')} = ${I('a')}³ = ${F(Math.pow(a*1e-10,3))} cm³`)}${EQ(`mass = ${FR(`${C.n} × ${M} g/mol`,'6.022 × 10²³ /mol')} = ${F(C.n*M/NA)} g`)}${EQ(`${I('d')} = ${FR('mass',I('V'))} = <b>${F(d)} g/cm³</b>`)}`,
+  why:`${EQ(`${I('a')} = ${m[2]==='sc'?'2 × '+r:m[2]==='bcc'?FR('4 × '+r+' pm','√3'):'2√2 × '+r} ${m[2]==='bcc'?'':'pm '}= ${F(a)} pm = ${F(a*1e-10)} cm`)}${EQ(`${I('V')} = ${I('a')}³ = ${F(Math.pow(a*1e-10,3))} cm³`)}${EQ(`mass = ${FR(`${C.n} × ${MS(M)} g/mol`,'6.022 × 10²³ /mol')} = ${F(C.n*M/NA)} g`)}${EQ(`${I('d')} = ${FR('mass',I('V'))} = <b>${F(d)} g/cm³</b>`)}`,
   traps:[[densOf(C.n,M,a)*1e-30,'🔎 Convert the edge to cm before you cube it: 1 pm = 10⁻¹⁰ cm.'],[densOf(1,M,a),C.n===1?null:`🔎 Count the atoms: a ${C.name} cell holds ${C.n} atoms, not 1.`],
    ...CELLKEYS.filter(c=>c!==m[2]).map(c=>[densOf(C.n,M,CELLS[c].aOf(r)),`🔎 The edge used the ${CELLS[c].name} relation. For ${C.name}, ${C.aTxt}.`])].filter(t=>t[1])}}
  if(k==='rdens'){const d=s3(densOf(C.n,M,C.aOf(r))),a=aFromDens(C.n,M,d),rr=C.rOf(a);
-  return {sec:'10.6',topic:'Radius from density',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${M} g/mol) has a ${C.name} unit cell and a density of ${F(d)} g/cm³. What is its atomic radius?`,answer:rr,sf:3,tol:0.012,unit:'pm',
+  return {sec:'10.6',topic:'Radius from density',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${MS(M)} g/mol) has a ${C.name} unit cell and a density of ${F(d)} g/cm³. What is its atomic radius?`,answer:rr,sf:3,tol:0.012,unit:'pm',
    hint:`① mass of one cell = ${C.n} × ${FR(I('M'),I('N')+'<sub>A</sub>')} ② ${I('V')} = mass ÷ density ③ ${I('a')} = ∛${I('V')} (convert cm to pm) ④ ${C.aTxt}, solve for ${I('r')}.`,
    why:`${EQ(`mass = ${FR(`${C.n} × ${M}`,'6.022 × 10²³')} = ${F(C.n*M/NA)} g`)}${EQ(`${I('V')} = ${FR(F(C.n*M/NA)+' g',F(d)+' g/cm³')} = ${F(C.n*M/NA/d)} cm³`)}${EQ(`${I('a')} = ∛${I('V')} = ${F(a*1e-10)} cm = ${F(a)} pm`)}${EQ(`${C.rWork(a)} = <b>${F(rr)} pm</b>`)}`,
    traps:[[a,'🔎 That is the edge length a. One more step: use '+C.aTxt+' to get r.'],...CELLKEYS.filter(c=>c!==m[2]).map(c=>[CELLS[c].rOf(aFromDens(CELLS[c].n,M,d)),`🔎 That treats it as ${CELLS[c].name}. This metal is ${C.name}: ${C.n} atom${C.n>1?'s':''} per cell and ${C.aTxt}.`])]}}
@@ -475,17 +476,17 @@ GEN.math=function(){const k=wpick({edge:1,radius:1,dens:1.4,rdens:1,which:1,cell
   /* a wrong choice from using the wrong number of atoms per cell, when a metal is near it */
   CELLKEYS.filter(c=>c!==m[2]).forEach(c=>{const Mw=Mc*C.n/CELLS[c].n,near=pool.find(x=>Math.abs(x[4]-Mw)/Mw<0.08&&!opts.includes(x));if(near&&opts.length<4)opts.push(near)});
   for(const x of pool){if(opts.length>=4)break;if(!opts.includes(x)&&opts.every(o=>Math.abs(o[4]-x[4])/x[4]>0.12))opts.push(x)}
-  const wn={};opts.forEach(o=>{if(o!==m){const n2=CELLS[m[2]].n*o[4]/Mc;wn[mName(o)]=`${mName(o)} has M = ${o[4]} g/mol. Your molar mass should come out close to the real one. ${Math.abs(n2-Math.round(n2))<0.1&&Math.round(n2)!==C.n?`(That is what you get with ${Math.round(n2)} atom${Math.round(n2)>1?'s':''} per cell: a ${C.name} cell holds ${C.n}.)`:''}`}});
+  const wn={};opts.forEach(o=>{if(o!==m){const n2=C.n*Mc/o[4];wn[mName(o)]=`${mName(o)[0].toUpperCase()+mName(o).slice(1)} has M = ${MS(o[4])} g/mol. Your molar mass should come out close to the real one. ${Math.abs(n2/Math.round(n2)-1)<0.04&&[1,2,4].includes(Math.round(n2))&&Math.round(n2)!==C.n?`(That is what you get with ${Math.round(n2)} atom${Math.round(n2)>1?'s':''} per cell: a ${C.name} cell holds ${C.n}.)`:''}`}});
   return mcq({sec:'10.6',topic:'Identify the metal',prompt:`An unknown metal has a ${C.name} unit cell with an edge length of ${F(a)} pm and a density of ${F(d)} g/cm³. Which metal is it?`,options:opts.map(mName),answer:mName(m),
    hint:`Find the molar mass:${EQ(`${I('M')} = ${FR(`${I('d')} × ${I('a')}³ × ${I('N')}<sub>A</sub>`,'atoms per cell')}`)}Remember 1 pm = 10⁻¹⁰ cm.`,
-   why:`${EQ(`${I('a')}³ = (${F(a*1e-10)} cm)³ = ${F(Math.pow(a*1e-10,3))} cm³`)}${EQ(`${I('M')} = ${FR(`${F(d)} × ${F(Math.pow(a*1e-10,3))} × 6.022 × 10²³`,String(C.n))} = ${F(Mc)} g/mol`)}That matches <b>${mName(m)}</b> (${M} g/mol).`,whyNot:wn})}
+   why:`${EQ(`${I('a')}³ = (${F(a*1e-10)} cm)³ = ${F(Math.pow(a*1e-10,3))} cm³`)}${EQ(`${I('M')} = ${FR(`${F(d)} × ${F(Math.pow(a*1e-10,3))} × 6.022 × 10²³`,String(C.n))} = ${F(Mc)} g/mol`)}That matches <b>${mName(m)}</b> (${MS(M)} g/mol).`,whyNot:wn})}
  if(k==='cell'){const a=s3(C.aOf(r)),d=s3(densOf(C.n,M,a)),n=d*NA*Math.pow(a*1e-10,3)/M;const wn={};CELLKEYS.forEach(c=>{if(c!==m[2])wn[CELLS[c].name]=`${CELLS[c].name[0].toUpperCase()+CELLS[c].name.slice(1)} would need ${CELLS[c].n} atom${CELLS[c].n>1?'s':''} per cell. Work out how many atoms this cell holds.`});
-  return mcq({sec:'10.6',topic:'Atoms per cell from density',prompt:`${mName(m)}, ${M} g/mol, has a cubic unit cell with an edge length of ${F(a)} pm. Its density is ${F(d)} g/cm³. Which cubic cell does it have?`,options:CELLKEYS.map(c=>CELLS[c].name),answer:C.name,
+  return mcq({sec:'10.6',topic:'Atoms per cell from density',prompt:`${mName(m)[0].toUpperCase()+mName(m).slice(1)}, ${MS(M)} g/mol, has a cubic unit cell with an edge length of ${F(a)} pm. Its density is ${F(d)} g/cm³. Which cubic cell does it have?`,options:CELLKEYS.map(c=>CELLS[c].name),answer:C.name,
    hint:`Find atoms per cell:${EQ(`atoms per cell = ${FR(`${I('d')} × ${I('a')}³ × ${I('N')}<sub>A</sub>`,I('M'))}`)}1 → simple cubic, 2 → BCC, 4 → FCC.`,
    why:`${EQ(`atoms per cell = ${FR(`${F(d)} × (${F(a*1e-10)})³ × 6.022 × 10²³`,String(M))} = ${n.toFixed(2)} ≈ ${C.n}`)}${C.n} atom${C.n>1?'s':''} per cell → <b>${C.name}</b>.`,whyNot:wn,keepOrder:1})}
  /* mass: mass of one unit cell */
- const mass=C.n*M/NA;return {sec:'10.6',topic:'Mass of a unit cell',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${M} g/mol) has a ${C.name} unit cell. What is the mass of one unit cell, in grams?`,answer:mass,sf:3,tol:0.006,unit:'g',
-  hint:`How many atoms are in one ${C.name} cell? Each atom has a mass of ${FR(I('M'),I('N')+'<sub>A</sub>')}.`,why:`A ${C.name} cell holds ${C.n} atom${C.n>1?'s':''}.${EQ(`mass = ${FR(`${C.n} × ${M} g/mol`,'6.022 × 10²³ /mol')} = <b>${F(mass)} g</b>`)}`,
+ const mass=C.n*M/NA;return {sec:'10.6',topic:'Mass of a unit cell',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${MS(M)} g/mol) has a ${C.name} unit cell. What is the mass of one unit cell, in grams?`,answer:mass,sf:3,tol:0.006,unit:'g',
+  hint:`How many atoms are in one ${C.name} cell? Each atom has a mass of ${FR(I('M'),I('N')+'<sub>A</sub>')}.`,why:`A ${C.name} cell holds ${C.n} atom${C.n>1?'s':''}.${EQ(`mass = ${FR(`${C.n} × ${MS(M)} g/mol`,'6.022 × 10²³ /mol')} = <b>${F(mass)} g</b>`)}`,
   traps:[[M/NA,C.n===1?null:`🔎 That is the mass of one atom. A ${C.name} cell holds ${C.n}.`],[C.n*M,'🔎 Divide by Avogadro\'s number: one cell holds only a few atoms, not a mole.']].filter(t=>t[1])}};
 
 /* ===== Ionic Crystals (10.6) ===== */
@@ -505,7 +506,7 @@ GEN.ionic=function(){const k=wpick({formula:3,cn:1,name:1,holesN:1,holesF:1.3,fr
   const wn={};cands.forEach((v,kk)=>{if(kk!==ans)wn[kk]=v});
   return mcq({sec:'10.6',video:'lattice',topic:'Formula from a unit cell',prompt:'What is the formula of the compound with this unit cell? Drag to turn it; tap an atom to see its share.',cell:{atoms,kinds},options:[...cands.keys()],answer:ans,
    hint:'Count each color separately. Corner 1/8, edge 1/4, face 1/2, inside 1. Then write the smallest whole-number ratio.',
-   why:`${S.sp.map(([e,ps])=>`<b>${ION[e][0]}</b>: ${tallyTxt(ps)} → ${countIn(ps)}`).join('<br>')}<br>Ratio ${counts.join(' : ')} = ${rat.join(' : ')} → <b>${ans}</b>${S.name?` (the ${S.name} structure)`:''}.`,whyNot:wn})}
+   why:`${S.sp.map(([e,ps])=>`<b>${ION[e][0]}</b>: ${tallyTxt(ps)} → ${countIn(ps)}`).join('<br>')}<br>Ratio ${counts.join(' : ')}${counts.join()===rat.join()?'':' = '+rat.join(' : ')} → <b>${ans}</b>${S.name?` (the ${S.name} structure)`:''}.`,whyNot:wn})}
  if(k==='cn'){const F4=pick(FOUR),cat=Math.random()<.5,S=STRUCTS.find(s=>s.id===F4[0]);const ions=S.sp.map(([e])=>ION[e][0]);
   const kinds=S.sp.map(([e])=>({lab:ION[e][0],col:ION[e][1],sz:ION[e][2]})),atoms=[];S.sp.forEach(([e,ps],ki)=>ps.forEach(p=>atoms.push({p,k:ki})));
   const ion=cat?ions[0]:ions[1],ans=String(cat?F4[3]:F4[4]);const wn={'4':'4 neighbors = a tetrahedral hole (zinc blende, and F⁻ in fluorite).','6':'6 neighbors = an octahedral hole (rock salt).','8':'8 neighbors = a cubic hole (CsCl, and Ca²⁺ in fluorite).','12':'12 is closest packing of identical atoms; ions in these salts touch only ions of the opposite charge.'};delete wn[ans];
@@ -538,7 +539,7 @@ GEN.ionic=function(){const k=wpick({formula:3,cn:1,name:1,holesN:1,holesF:1.3,fr
    hint:`Divide: ${I('r')}₊ / ${I('r')}₋. Then 0.225–0.414 → tetrahedral, 0.414–0.732 → octahedral, above 0.732 → cubic.`,why:`${EQ(`${FR(I('r')+'₊',I('r')+'₋')} = ${FR(RAD[c][1]+' pm',RAD[a][1]+' pm')} = ${x.toFixed(3)}`)}${x.toFixed(3)} is ${x<0.414?'between 0.225 and 0.414':x<0.732?'between 0.414 and 0.732':'above 0.732'} → <b>${ans}</b>, which matches the real crystal. The rule is only a guide: KCl and NaF are rock salt even though their ratios are above 0.732.`,whyNot:wn,keepOrder:1})}
  if(k==='edge'){const cs=Math.random()<.35;let c,a;if(cs){c='Cs';a=pick(['Cl','Br','I'])}else{c=pick(['Li','Na','K','Rb','Mg','Ca','Sr','Ba']);a=pick(RAD[c][2]===1?['F','Cl','Br','I']:['O','S'])}
   const rc=cs?174:RAD[c][1],sum=rc+RAD[a][1],ed=cs?2*sum/SQ3:2*sum,f=fml([[c,1],[a,1]]);
-  return {sec:'10.6',topic:'Ionic edge length',type:'num',prompt:`${f} has the ${cs?'cesium chloride':'rock salt (NaCl)'} structure. The ionic radii are ${RAD[c][0]} = ${rc} pm and ${RAD[a][0]} = ${RAD[a][1]} pm. What is the edge length of the unit cell?`,answer:ed,sf:3,tol:0.006,unit:'pm',
+  return {sec:'10.6',topic:'Ionic edge length',type:'num',prompt:`${f} has the ${cs?'cesium chloride':'rock salt (NaCl)'} structure. The ionic radii are ${RAD[c][0]} = ${rc} pm${cs?' (its radius with 8 neighbors)':''} and ${RAD[a][0]} = ${RAD[a][1]} pm. What is the edge length of the unit cell?`,answer:ed,sf:3,tol:0.006,unit:'pm',
    hint:cs?'In CsCl the cation and anions touch along the body diagonal (√3 a), which holds 2 r₊ + 2 r₋.':'In rock salt the cation and anion touch along the edge: one edge holds r₋ + 2 r₊ + r₋.',
    why:cs?`The ions touch along the body diagonal:${EQ(`√3 ${I('a')} = 2(${rc} + ${RAD[a][1]}) pm, so ${I('a')} = <b>${F(ed)} pm</b>`)}`:`Along an edge: anion, cation, anion.${EQ(`${I('a')} = 2${I('r')}₊ + 2${I('r')}₋ = 2(${RAD[c][1]} + ${RAD[a][1]}) pm = <b>${F(ed)} pm</b>`)}`,
    traps:[[sum,'🔎 That is r₊ + r₋, half of the distance you need.'],[cs?2*sum:2*sum/SQ3,cs?'🔎 That is the rock salt relation. In CsCl the ions touch along the body diagonal, not the edge.':'🔎 That is the CsCl relation. In rock salt the ions touch along the edge.']]}}
@@ -559,7 +560,7 @@ const X_CONCEPT=[
  {topic:'Bragg trends',prompt:'The same X-rays hit two crystals. Crystal B has a larger spacing d between layers. How does its first diffraction angle compare?',answer:'Smaller angle',wrong:{'Larger angle':'sin θ = nλ/2d: d is in the denominator, so larger d gives smaller sin θ.','Same angle':'The angle depends on d, so changing d changes the angle.','No diffraction at all':'Larger d still diffracts; it just needs a smaller angle.'},hint:'Solve nλ = 2d sin θ for sin θ.',why:'sin θ = nλ/2<i>d</i>. A larger <i>d</i> makes sin θ smaller, so the angle is <b>smaller</b>.'},
  {topic:'Bragg trends',prompt:'For one crystal, how does the second-order (n = 2) diffraction angle compare with the first-order (n = 1) angle?',answer:'Larger angle',wrong:{'Smaller angle':'sin θ = nλ/2d: doubling n doubles sin θ, so the angle grows.','Same angle':'Each order n has its own angle.','Exactly twice the angle':'sin θ doubles, but θ itself does not exactly double (sin is not a straight line).'},hint:'Solve nλ = 2d sin θ for sin θ, then double n.',why:'sin θ = <i>n</i>λ/2<i>d</i>. Going from n = 1 to n = 2 doubles sin θ, so the angle is <b>larger</b> (but not exactly double).'}];
 GEN.xray=function(){const k=wpick({lab:2,theta:1.2,d:1.2,lam:.8,concept:1.5,po:.6});
- const [xn,lam]=pick(XR);
+ const [xn,lam]=pick(XR),TH=t=>t<10?t.toFixed(2):t.toFixed(1),RT=x=>{const t=x*180/Math.PI;return t<10?Math.round(t*100)/100:Math.round(t*10)/10};
  if(k==='lab'){let d,n,th;for(let t=0;t<50;t++){n=Math.random()<.7?1:2;d=rnd(180,420);const s=n*lam/(2*d);if(s<0.92&&s>0.2){th=deg(Math.asin(s));break}}
   if(!th){n=1;d=300;th=deg(Math.asin(lam/(2*d)))}
   return {sec:'10.6',topic:'Bragg lab',type:'bragg',d,lam,n,answer:th,prompt:`<b>Bragg lab:</b> ${xn} X-rays (λ = ${lam} pm) hit layers of atoms ${d} pm apart. Slide the angle until the two reflected waves line up and make the <b>${n===1?'first':'second'} bright spot (n = ${n})</b>.`,
@@ -570,17 +571,17 @@ GEN.xray=function(){const k=wpick({lab:2,theta:1.2,d:1.2,lam:.8,concept:1.5,po:.
    hint:`${I('n')}λ = 2${I('d')} sin θ. Solve for sin θ, then take sin⁻¹ (calculator in degree mode).`,why:`${EQ(`sin θ = ${FR(I('n')+'λ','2'+I('d'))} = ${FR(`${n} × ${lam} pm`,`2 × ${d} pm`)} = ${(n*lam/(2*d)).toFixed(4)}`)}${EQ(`θ = sin⁻¹(${(n*lam/(2*d)).toFixed(4)}) = <b>${F(th)}°</b>`)}`,
    traps:[[Math.asin(n*lam/(2*d)),'🔎 That is in radians. Set your calculator to degrees.'],[deg(Math.asin(Math.min(1,n*lam/d))),'🔎 Don\'t forget the 2 in 2d sin θ.'],...(n===2?[[deg(Math.asin(lam/(2*d))),'🔎 That is the first-order angle. Use n = 2.']]:[])]}}
  if(k==='d'){const n=Math.random()<.8?1:2;let th,d;for(;;){th=rnd(80,350)/10;d=n*lam/(2*Math.sin(rad(th)));if(d>100&&d<600)break}
-  return {sec:'10.6',topic:"Bragg's law: find d",type:'num',prompt:`${xn} X-rays (λ = ${lam} pm) give a ${n===1?'first':'second'}-order (n = ${n}) diffraction peak at θ = ${th.toFixed(1)}°. What is the spacing d between the layers of atoms?`,answer:d,sf:3,tol:0.006,unit:'pm',
-   hint:`${I('n')}λ = 2${I('d')} sin θ, so ${I('d')} = ${FR(I('n')+'λ','2 sin θ')}.`,why:`${EQ(`${I('d')} = ${FR(`${n} × ${lam} pm`,`2 × sin ${th.toFixed(1)}°`)} = <b>${F(d)} pm</b>`)}`,
+  return {sec:'10.6',topic:"Bragg's law: find d",type:'num',prompt:`${xn} X-rays (λ = ${lam} pm) give a ${n===1?'first':'second'}-order (n = ${n}) diffraction peak at θ = ${TH(th)}°. What is the spacing d between the layers of atoms?`,answer:d,sf:3,tol:0.006,unit:'pm',
+   hint:`${I('n')}λ = 2${I('d')} sin θ, so ${I('d')} = ${FR(I('n')+'λ','2 sin θ')}.`,why:`${EQ(`${I('d')} = ${FR(`${n} × ${lam} pm`,`2 × sin ${TH(th)}°`)} = <b>${F(d)} pm</b>`)}`,
    traps:[[n*lam/(2*Math.sin(th)),'🔎 Your calculator is in radians. Switch to degrees.'],[n*lam/Math.sin(rad(th)),'🔎 Divide by 2 sin θ, not just sin θ.'],...(n===2?[[lam/(2*Math.sin(rad(th))),'🔎 This is a second-order peak: use n = 2.']]:[])]}}
- if(k==='lam'){const n=1,d=rnd(200,400),th=Math.round(Math.asin(rnd(60,230)/(2*d))*1800/Math.PI)/10,L=2*d*Math.sin(rad(th));
-  return {sec:'10.6',topic:"Bragg's law: find λ",type:'num',prompt:`X-rays diffract from layers of atoms ${d} pm apart, with the first-order (n = 1) peak at θ = ${th.toFixed(1)}°. What is the wavelength of the X-rays?`,answer:L,sf:3,tol:0.006,unit:'pm',
-   hint:`${I('n')}λ = 2${I('d')} sin θ with ${I('n')} = 1.`,why:`${EQ(`λ = 2${I('d')} sin θ = 2 × ${d} pm × sin ${th.toFixed(1)}° = <b>${F(L)} pm</b>`)}`,traps:[[2*d*Math.sin(th),'🔎 Your calculator is in radians. Switch to degrees.'],[d*Math.sin(rad(th)),'🔎 Don\'t forget the 2 in 2d sin θ.']]}}
+ if(k==='lam'){const n=1,d=rnd(200,400),th=RT(Math.asin(rnd(60,230)/(2*d))),L=2*d*Math.sin(rad(th));
+  return {sec:'10.6',topic:"Bragg's law: find λ",type:'num',prompt:`X-rays diffract from layers of atoms ${d} pm apart, with the first-order (n = 1) peak at θ = ${TH(th)}°. What is the wavelength of the X-rays?`,answer:L,sf:3,tol:0.006,unit:'pm',
+   hint:`${I('n')}λ = 2${I('d')} sin θ with ${I('n')} = 1.`,why:`${EQ(`λ = 2${I('d')} sin θ = 2 × ${d} pm × sin ${TH(th)}° = <b>${F(L)} pm</b>`)}`,traps:[[2*d*Math.sin(th),'🔎 Your calculator is in radians. Switch to degrees.'],[d*Math.sin(rad(th)),'🔎 Don\'t forget the 2 in 2d sin θ.']]}}
  if(k==='concept'){const c=pick(X_CONCEPT);return mcq({sec:'10.6',topic:c.topic,prompt:c.prompt,options:[c.answer,...Object.keys(c.wrong)],answer:c.answer,hint:c.hint,why:c.why,whyNot:c.wrong})}
  /* po: simple cubic polonium-like: d = a, r = a/2 */
- const th=Math.round(Math.asin(lam/(2*rnd(290,380)))*1800/Math.PI)/10,d=lam/(2*Math.sin(rad(th))),r=d/2;
- return {sec:'10.6',topic:'Radius from diffraction',type:'num',prompt:`A metal has a <b>simple cubic</b> unit cell. ${xn} X-rays (λ = ${lam} pm) reflect from layers of atoms one edge length apart (d = a), with the first-order peak at θ = ${th.toFixed(1)}°. What is the atomic radius?`,answer:r,sf:3,tol:0.008,unit:'pm',
-  hint:`① Bragg: ${I('d')} = ${FR('λ','2 sin θ')} ② here ${I('a')} = ${I('d')} ③ simple cubic: ${I('a')} = 2${I('r')}.`,why:`${EQ(`${I('d')} = ${FR(lam+' pm','2 sin '+th.toFixed(1)+'°')} = ${F(d)} pm = ${I('a')}`)}${EQ(`${I('r')} = ${FR(I('a'),'2')} = <b>${F(r)} pm</b>`)}`,
+ const th=RT(Math.asin(lam/(2*rnd(290,380)))),d=lam/(2*Math.sin(rad(th))),r=d/2;
+ return {sec:'10.6',topic:'Radius from diffraction',type:'num',prompt:`A metal has a <b>simple cubic</b> unit cell. ${xn} X-rays (λ = ${lam} pm) reflect from layers of atoms one edge length apart (d = a), with the first-order peak at θ = ${TH(th)}°. What is the atomic radius?`,answer:r,sf:3,tol:0.008,unit:'pm',
+  hint:`① Bragg: ${I('d')} = ${FR('λ','2 sin θ')} ② here ${I('a')} = ${I('d')} ③ simple cubic: ${I('a')} = 2${I('r')}.`,why:`${EQ(`${I('d')} = ${FR(lam+' pm','2 sin '+TH(th)+'°')} = ${F(d)} pm = ${I('a')}`)}${EQ(`${I('r')} = ${FR(I('a'),'2')} = <b>${F(r)} pm</b>`)}`,
   traps:[[d,'🔎 That is the edge length a. In simple cubic, a = 2r.'],[lam/(2*Math.sin(th))/2,'🔎 Your calculator is in radians. Switch to degrees.']]}};
 
 /* ---------- drawings (strings, so tools/check.js can make them too) ---------- */
@@ -750,7 +751,7 @@ function check(){if(state.done)return;const q=state.q;if(!q)return;
   const pd=2*q.d*Math.sin(rad(th)),m=pd/q.lam,nn=Math.round(m);
   if(Math.abs(m-nn)<0.03&&nn>=1&&nn!==q.n)return miss('order',`🔎 That is a bright spot, but it is the n = ${nn} one (2${I('d')} sin θ = ${nn}λ). Find the n = ${q.n} spot.`);
   return miss('',`🔎 Not yet: the extra path is ${m.toFixed(2)} λ. It needs to be exactly ${q.n} λ. ${m<q.n?'Make the angle bigger.':'Make the angle smaller.'}`)}
- const raw=$('numIn').value,v=parseNum(raw);
+ const raw=$('numIn').value.replace(/\s*(pm|nm|g\/cm[3³]|g\/mol|g|°|degrees?|atoms?)\s*$/i,'').trim(),v=parseNum(raw);
  if(isNaN(v))return fb('bad',CP?CP.notNumberMsg(raw,'2.45 or 6.02E23'):'Type a number, e.g. 362 or 8.93.');
  const target=q.sf&&q.answer!==0?Number(q.answer.toPrecision(q.sf)):q.answer;
  if(Math.abs(v-q.answer)>Math.max(Math.abs(q.answer)*(q.tol??0.01),q.abs??1e-9)&&Math.abs(v-target)>Math.abs(target)*1e-9){
