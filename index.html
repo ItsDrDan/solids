@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Cell Block Party! CHEM 1A Ch 10 (OpenStax Chemistry 2e 10.5 The Solid State of Matter, 10.6 Lattice Structures in Crystalline Solids).
+ Built from Study Games/game-template.html (2026-12-08), engine adapted from Crystal Field Day! (coordination).
+ Questions are original, written to cover the same skills as Tro, Chemistry: A Molecular Approach 6e, Ch 13 (no items copied).
+ Shared pieces: chemparse v2, tour v2, track.js, present.js, icons, embed.js (ddView), party.v1.js.
+ The chemistry data and question makers sit between CORE-START and CORE-END so tools/check.js can load them in Node
+ and re-derive every keyed answer. -->
+<title>Cell Block Party! • ItsDrDan • CHEM 1A</title>
+<!-- shared pieces (keep these lines as they are) -->
+<script src="https://itsdrdan.github.io/games/brand/chemparse.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/brand/tour.v2.js"></script>
+<script src="https://itsdrdan.github.io/games/track.js" defer></script>
+<script src="../finalexam/assets/present.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/icons.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/embed.js" defer></script>
+<script src="https://itsdrdan.github.io/games/brand/party.v1.js" defer></script>
+<style>
+:root{--ink:#22313b;--muted:#5c6a75;--line:#e4dfd3;--card:#fffefa;--blue:#4a9fd6}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.45;min-height:100vh;
+ background:radial-gradient(circle at 8% -5%,#dff0ff 0,transparent 38%),radial-gradient(circle at 95% 5%,#e3f7ef 0,transparent 34%),linear-gradient(120deg,#f3faff,#fffaf2 50%,#f1fbf6);background-attachment:fixed}
+button,input,select{font:inherit;color:inherit}.hidden{display:none!important}
+html{touch-action:manipulation}   /* required: stops iOS Safari zooming when a student double-taps a button */
+button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.app{max-width:1280px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid #dfe8ef;border-radius:22px;box-shadow:0 8px 22px #2a5a7a10;padding:18px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 26px;border-radius:24px;border:1px solid #d9e6f1;background:linear-gradient(115deg,#fff,#f0f8ff 55%,#eefaf3);box-shadow:0 12px 30px #2a5a7a14}
+.badge{display:inline-block;background:#fff;border:1px solid #e3dccd;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hero h1{margin:6px 0 4px;font-size:clamp(30px,4.2vw,46px);line-height:1.08;font-weight:900;letter-spacing:-.02em}
+.hero h1 .a{color:#e0675a}.hero h1 .b{background:linear-gradient(90deg,#2f8fd0,#43b6a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.subtitle{margin:0;color:var(--muted);font-size:15.5px}
+.logo{width:104px;flex:0 0 104px}.logo svg{display:block;width:100%;height:auto}
+details.howto{margin:10px 0;border:2px solid #9fb6e8;border-bottom-width:5px;border-radius:18px;background:linear-gradient(120deg,#f7f3ff,#eef7ff)}
+details.howto>summary{list-style:none;cursor:pointer;padding:12px 18px;font-weight:900;font-size:18px;min-height:48px;display:flex;justify-content:space-between;align-items:center}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary:after{content:"Tap to open ▾";font-size:13px;color:#fff;background:#4a6fc4;padding:5px 12px;border-radius:999px}
+details.howto[open]>summary:after{content:"Hide ▴";background:none;color:#4a6fc4}
+details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
+.howto-row{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.howto-row>details.howto{flex:1;min-width:0;margin:0}.howto-row #tourSlot .ddtour-btn{min-height:56px;margin-top:0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0}
+.mode{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:5px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px;display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:64px;box-shadow:0 4px 12px #2634400d;transition:transform .15s,box-shadow .15s}
+.mode:hover{transform:translateY(-3px);box-shadow:0 10px 20px #26344018}
+.mode.on{outline:3px solid var(--ma);outline-offset:3px}
+.mode .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--ma);color:#fff;font-size:22px}
+.mode b{font-size:17px;line-height:1.2}.mode small{font-size:12px;color:#4c5a65;font-weight:600}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card ref" "card jour" "card vid";gap:14px;align-items:start;margin-top:10px}
+#practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
+#practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toprow h2{margin:0;font-size:27px;font-weight:900}
+.stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stat{display:inline-flex;flex-direction:column;align-items:center;min-width:76px;padding:5px 10px;border-radius:14px;line-height:1.05}
+.stat b{font-size:22px;font-weight:900}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
+.s1{background:#e5f6ea}.s2{background:#fff1d1}.s3{background:#efe8fb}.pop b{animation:pop .45s}@keyframes pop{40%{transform:scale(1.35)}}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:900;font-size:17px;cursor:pointer;min-height:48px;transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(2px)}.btn:disabled{opacity:.55;cursor:default}
+.dark{background:linear-gradient(180deg,#2f4650,#22343c);color:#fff;box-shadow:0 4px 0 #142128}
+.check{background:linear-gradient(180deg,#5cb2e6,#3b8ccb);color:#fff;box-shadow:0 4px 0 #2d73a8}
+.hint{background:#fff3c9;border:2px solid #efd27a;box-shadow:0 3px 0 #e0bd55}
+.show{background:#efe8fb;border:2px solid #cdbbec;box-shadow:0 3px 0 #b49ddc}
+.prompt{font-size:21px;font-weight:800;margin:14px 0 8px}
+.qnum{display:inline-block;font-size:13px;font-weight:900;background:#263840;color:#fff;border-radius:999px;padding:3px 10px;margin-top:12px}
+.qbox{background:radial-gradient(circle at 50% 0,#f7fbff,#fff 70%);border:2px solid #e1ebf3;border-radius:18px;padding:14px;margin:8px 0;font-size:18px;text-align:center}
+.qbox svg{max-width:100%;height:auto}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:2px solid #dcd6c8;border-bottom-width:4px;border-radius:16px;padding:10px 14px;min-height:56px;font-size:17px;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.opt .L{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#e6f2ff;color:#3b82b4;font-size:14px;font-weight:900}
+.opt.sel{border-color:var(--blue);background:#eaf5fd}.opt.sel .L{background:#4a9fd6;color:#fff}
+.opt.right{border-color:#4fa36a;background:#e8f7ec}.opt.right .L{background:#4fa36a;color:#fff}
+.opt.wrong{border-color:#d9776f;background:#fdeeed}.opt.wrong .L{background:#d9776f;color:#fff}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.num{flex:1;min-width:200px;min-height:54px;font-size:20px;font-weight:700;border:2px solid #9fb6c8;border-radius:14px;padding:8px 14px}
+.unit{font-size:18px;font-weight:800}
+.tip{font-size:13px;color:var(--muted);margin:4px 2px}
+.btnrow{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-top:14px}
+.hintbox{display:none;margin-top:10px;border-radius:14px;padding:10px 14px;border-left:7px solid #efc94c;background:linear-gradient(90deg,#fff5d2,#fffbec);font-weight:600}.hintbox.on{display:block}
+.fb{margin-top:10px;border-radius:14px;line-height:1.5}
+.fb.good{border-left:7px solid #4fa36a;background:linear-gradient(90deg,#e6f6ea,#f4fbf6);padding:12px 14px}
+.fb.bad{border-left:7px solid #d9776f;background:linear-gradient(90deg,#fdecea,#fff7f6);padding:12px 14px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.25}
+.frac>span{padding:0 4px;white-space:nowrap}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding-bottom:1px}
+.frac>span:last-child{padding-top:1px}
+.qeq{display:block;width:fit-content;max-width:100%;margin:6px auto;padding:.1em .6em;text-align:center;background:#ffffffd0;border:1px solid #d6e6dc;border-radius:12px;line-height:2;font-weight:600;font-size:1.04em;overflow-wrap:anywhere}
+.qeq .frac{font-size:.92em}.qeq .frac>span{white-space:normal}
+.qeq .nw{display:inline-block;white-space:nowrap;max-width:100%}
+.qeq b{color:inherit}.qeq+br{display:none}
+:is(.prompt,.qbox,.opt,.fb,.hintbox,.refcard) i{font-family:"Times New Roman",Times,Georgia,serif;font-size:1.14em;font-weight:inherit;line-height:1;padding:0 .04em}
+.tally{border-collapse:collapse;margin:6px auto;font-size:15px}.tally td{padding:2px 8px;border-top:1px solid #d6e6dc;text-align:left}.tally tr:first-child td{border-top:0}
+#nextBottom{width:100%;margin-top:10px}
+.linkbtn{border:0;background:none;padding:0;color:#2f7fbf;font-weight:800;cursor:pointer;text-decoration:underline}
+/* 3-D unit cell viewer */
+.viewer{max-width:340px;margin:0 auto}
+.viewer svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;touch-action:none;cursor:grab;border-radius:14px;background:radial-gradient(circle at 50% 40%,#ffffff,#eef5fb)}
+.viewer svg:active{cursor:grabbing}
+.vctl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.vctl button{min-height:40px;min-width:44px;padding:4px 10px;border-radius:12px;border:2px solid #cfdbe6;background:#fff;font-weight:800;font-size:14px;cursor:pointer}
+.vctl button[data-v="l"],.vctl button[data-v="r"],.vctl button[data-v="u"]{font-size:20px}
+.vctl button[aria-pressed="true"]{background:#263840;color:#fff;border-color:#263840}
+.legend{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:800;margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}.legend i.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0003}
+.cellinfo{min-height:22px;font-size:14px;font-weight:700;color:#3b5566;margin-top:4px}
+/* Bragg lab */
+.bragg svg{display:block;width:100%;max-width:420px;margin:0 auto}
+.slider{width:100%;max-width:420px;height:44px;margin:6px auto 0;display:block;accent-color:#2f8fd0}
+.readout{font-size:15px;font-weight:800;margin-top:4px}
+/* defects / layers drawings */
+.results{text-align:center}.results .score{font-size:46px;font-weight:900;color:#2f8fd0}
+.plan{text-align:left;margin:10px auto;max-width:520px;padding-left:20px;line-height:1.7}
+.side{padding:0}.side>summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;gap:8px;border-radius:22px}
+.side>summary::-webkit-details-marker{display:none}.side>summary:after{content:'▸';margin-left:auto;transition:transform .15s}.side[open]>summary:after{transform:rotate(90deg)}
+.side>.body{padding:6px 16px 14px}
+#refPanel>summary{background:linear-gradient(120deg,#f2ecff,#eaf5ff)}#videoPanel>summary{background:linear-gradient(120deg,#fff1e6,#fdeef2)}#journey>summary{background:linear-gradient(120deg,#fff8e6,#eef6ff)}
+.refcard{background:#fff;border:1px solid #e6e0d2;border-left:5px solid #43b6a8;border-radius:12px;padding:7px 10px;font-size:13.5px;margin-bottom:7px}
+.refcard table{border-collapse:collapse;width:100%;font-size:12.5px}.refcard td,.refcard th{border-top:1px solid #eee;padding:2px 4px;text-align:left}
+.xprow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-weight:800;font-size:14px}
+.track{height:12px;background:#ece5d6;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#8fd8c8,#f7c968);transition:width .3s}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+.bdg{border:2px dashed #d5dce2;border-radius:12px;padding:7px 9px;font-size:12.5px;opacity:.55;background:#fff}.bdg.got{opacity:1;border:2px solid #f0cf86;background:#fff8e6}.bdg b{display:block;font-size:13.5px}
+.vidcard{background:linear-gradient(120deg,#fff7ef,#fdf0f4);border:1px solid #f1d9cf;border-radius:14px;padding:9px 12px;margin-bottom:10px}
+.vidcard small{display:block;font-size:11.5px;font-weight:900;text-transform:uppercase;color:#c0645a}
+.vwrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.vwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:#fff8e6;border:3px solid #f0cf86;border-radius:16px;padding:12px 18px;font-weight:800;pointer-events:none;transition:.3s;z-index:50}.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3s linear forwards;z-index:40;pointer-events:none}@keyframes fall{to{transform:translateY(calc(var(--ddVh,1vh)*105)) rotate(720deg)}}
+@media(max-width:1000px){.main{grid-template-columns:1fr;grid-template-areas:"card" "ref" "jour" "vid"}}
+@media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:68px;flex-basis:68px}.options{grid-template-columns:1fr}.stats{width:100%}.stat{flex:1}
+ .btnrow{grid-template-columns:1fr 1fr}.btnrow .check{grid-column:1/-1}.toprow h2{font-size:23px}.prompt{font-size:18px}.qbox{padding:10px;font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="toast" id="toast" role="status"></div>
+<div class="app">
+<section class="hero"><div>
+ <span class="badge">🧊 Solids &amp; Unit Cells • ItsDrDan • CHEM 1A</span>
+ <h1><span class="a">Cell Block</span> <span class="b">Party!</span></h1>
+ <p class="subtitle">Sort the four kinds of solids, spin 3-D unit cells, do the cell math, build ionic crystals and bounce X-rays off them.</p>
+</div>
+<div class="logo" aria-hidden="true"><svg viewBox="0 0 104 104">
+ <defs><radialGradient id="lg1" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#6aa9e0"/><stop offset="1" stop-color="#2f6fa8"/></radialGradient>
+ <radialGradient id="lg2" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#f08a7e"/><stop offset="1" stop-color="#b9483d"/></radialGradient></defs>
+ <circle cx="52" cy="52" r="50" fill="#eaf8f3" stroke="#b6dccf" stroke-width="3"/>
+ <path d="M22 40 L52 26 L82 40 L82 74 L52 88 L22 74 Z" fill="#fff" stroke="#9bb3c6" stroke-width="2.5" stroke-linejoin="round"/>
+ <path d="M22 40 L52 54 L82 40 M52 54 L52 88" fill="none" stroke="#9bb3c6" stroke-width="2.5"/>
+ <circle cx="52" cy="57" r="9" fill="url(#lg2)"/>
+ <g fill="url(#lg1)"><circle cx="22" cy="40" r="7"/><circle cx="52" cy="26" r="7"/><circle cx="82" cy="40" r="7"/><circle cx="22" cy="74" r="7"/><circle cx="82" cy="74" r="7"/><circle cx="52" cy="88" r="7"/><circle cx="52" cy="54" r="5" opacity=".0"/></g>
+ <path d="M44 22 L52 4 L60 22 Z" fill="#f7c968" stroke="#e0a93a" stroke-width="2" stroke-linejoin="round"/><circle cx="52" cy="4" r="3" fill="#e0675a"/>
+ <g stroke-width="3" stroke-linecap="round"><path d="M14 22l4 4" stroke="#e0675a"/><path d="M88 18l-3 5" stroke="#43b6a8"/><path d="M90 60l6-2" stroke="#ad8cce"/><path d="M10 60l-5-2" stroke="#f7c968"/></g>
+</svg></div>
+</section>
+<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
+ <li><b>Pick a mode</b> below. <b>🎯 Skill Check</b> gives you a study plan.</li>
+ <li><b>Drag</b> a unit cell to turn it. <b>Tap an atom</b> to see how much of it is inside.</li>
+ <li><b>Answer</b>, then press <b>Check Answer</b>. Wrong? Read why, then try again.</li>
+ <li><b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point.</li></ul></details><span id="tourSlot"></span></div>
+<nav class="modes" id="modes" aria-label="Choose a mode"></nav>
+<div class="main">
+<section class="card" id="practice">
+ <div class="toprow"><h2 id="modeTitle">Mode</h2><div class="stats">
+  <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span>
+  <button class="btn dark" id="newBtn">New Question ↻</button></div></div>
+ <div id="qArea"></div>
+ <div class="btnrow"><button class="btn check" id="checkBtn">Check Answer</button><button class="btn hint" id="hintBtn">💡 Hint</button><button class="btn show" id="showBtn">👀 Show Answer</button></div>
+ <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
+ <button class="btn dark hidden" id="nextBottom">Next question →</button>
+</section>
+<details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
+<details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
+ <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
+ <div class="badges" id="badges"></div><button class="btn" id="resetBtn" style="margin-top:10px;font-size:14px;min-height:40px;background:#fff;border:2px solid #d5dce2">Reset progress</button></div></details>
+<details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap" id="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
+</div></div>
+<script>
+/* =============================== GAME SETTINGS =============================== */
+const GAME_ID='solids';
+const GAME_NAME='Cell Block Party!';
+const GAME_ICON='🧊';
+const GAME_KEY='itsdrdan-solids';
+const COURSES=[];                              /* CHEM 1A only: no course picker */
+const MODES=[
+ {id:'types',title:'Types of Solids',short:'Ionic, metallic, network, molecular',icon:'🧂',mb:'#e7f6e9',ma:'#6fb07f'},
+ {id:'build',title:'Cell Builder',short:'Spin 3-D cells, count atoms',icon:'🧊',mb:'#e6f2ff',ma:'#6fa3d6'},
+ {id:'math',title:'Cell Math',short:'Radius ↔ edge ↔ density',icon:'🧮',mb:'#fff1e3',ma:'#e09a52'},
+ {id:'ionic',title:'Ionic Crystals',short:'Formulas, holes, radius ratios',icon:'⚛️',mb:'#f1ebff',ma:'#9a7fd4'},
+ {id:'xray',title:'X-ray Lab',short:"Bragg's law and diffraction",icon:'📡',mb:'#e3f6f6',ma:'#4fa9a6'},
+ {id:'quiz',title:'Skill Check',short:'10 questions + a study plan',icon:'🎯',mb:'#ffe9ec',ma:'#d9707e'}];
+const READ={'10.5':['10.5 The Solid State of Matter','https://openstax.org/books/chemistry-2e/pages/10-5-the-solid-state-of-matter'],
+ '10.6':['10.6 Lattice Structures in Crystalline Solids','https://openstax.org/books/chemistry-2e/pages/10-6-lattice-structures-in-crystalline-solids']};
+/* Dr. Dan has no unit-cell video yet: these are his closest videos (start times from games/data/transcripts.json). Questions without one show the OpenStax section instead. */
+const VIDEO_FOR={crystal:['YFd6XTQpI08',170,'Crystalline vs. amorphous solids'],bonds:['u_Y1sC58C7M',0,'Ionic, covalent and metallic bonds'],
+ lattice:['u_Y1sC58C7M',324,'Ionic compounds form crystal lattices'],mp:['lAcgVwEmjM8',145,'Forces and melting point']};
+
+/*CORE-START*/
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const wpick=o=>{const e=Object.entries(o),t=e.reduce((s,[,w])=>s+w,0);let r=Math.random()*t;for(const [k,w] of e){if((r-=w)<0)return k}return e[0][0]};
+const SUBD='₀₁₂₃₄₅₆₇₈₉',SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sub=n=>n>1?String(n).replace(/\d/g,d=>SUBD[d]):'',supn=n=>String(n).replace(/\d/g,d=>SUPD[d]);
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const I=v=>`<i>${v}</i>`,FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const EQ=t=>`<span class="qeq">${t.replace(/(\d) × (?=10)/g,'$1 × ').split(/ (?==)|(?<=,) (?=so )| (?=× )| (?=→ )/).map(p=>`<span class="nw">${p}</span>`).join(' ')}</span>`;
+const NA=6.022e23,SQ2=Math.SQRT2,SQ3=Math.sqrt(3);
+const deg=x=>x*180/Math.PI,rad=x=>x*Math.PI/180;
+const s3=x=>Number(x.toPrecision(3));
+/* show a value the student must type: fmt (chemparse) when it exists, else toPrecision */
+const F=(x,s=3)=>typeof fmt==='function'?fmt(x,s):String(Number(x.toPrecision(s)));
+
+/* ---------- cubic cells (OpenStax 10.6) ---------- */
+const CELLS={
+ sc:{name:'simple cubic',n:1,cn:6,touch:'an edge',pack:52,aTxt:`${I('a')} = 2${I('r')}`,aOf:r=>2*r,rOf:a=>a/2,rWork:a=>`${I('r')} = ${FR(I('a'),'2')}`},
+ bcc:{name:'body-centered cubic',n:2,cn:8,touch:'the body diagonal',pack:68,aTxt:`${I('a')} = ${FR('4'+I('r'),'√3')}`,aOf:r=>4*r/SQ3,rOf:a=>SQ3*a/4,rWork:a=>`${I('r')} = ${FR('√3 '+I('a'),'4')}`},
+ fcc:{name:'face-centered cubic',n:4,cn:12,touch:'a face diagonal',pack:74,aTxt:`${I('a')} = 2√2 ${I('r')}`,aOf:r=>2*SQ2*r,rOf:a=>a/(2*SQ2),rWork:a=>`${I('r')} = ${FR(I('a'),'2√2')}`}};
+const CELLKEYS=['sc','bcc','fcc'];
+/* metals: symbol, name, cell, atomic radius (pm, taken from the measured edge length so the density comes out right), molar mass (g/mol, 4 sf) */
+const METALS=[['Po','polonium','sc',168,209.0],
+ ['Li','lithium','bcc',152,6.941],['Na','sodium','bcc',186,22.99],['K','potassium','bcc',230,39.10],['Rb','rubidium','bcc',247,85.47],['Cs','cesium','bcc',265,132.9],
+ ['Ba','barium','bcc',219,137.3],['V','vanadium','bcc',132,50.94],['Cr','chromium','bcc',125,52.00],['Fe','iron','bcc',124,55.85],['Mo','molybdenum','bcc',136,95.95],['W','tungsten','bcc',137,183.8],
+ ['Al','aluminum','fcc',143,26.98],['Ca','calcium','fcc',197,40.08],['Ni','nickel','fcc',124,58.69],['Cu','copper','fcc',128,63.55],['Sr','strontium','fcc',214,87.62],['Pd','palladium','fcc',137,106.4],
+ ['Ag','silver','fcc',144,107.9],['Ir','iridium','fcc',136,192.2],['Pt','platinum','fcc',139,195.1],['Au','gold','fcc',144,197.0],['Pb','lead','fcc',175,207.2]];
+const densOf=(n,M,a)=>n*M/(NA*Math.pow(a*1e-10,3));        /* a in pm → g/cm³ */
+const aFromDens=(n,M,d)=>Math.cbrt(n*M/(NA*d))*1e10;        /* pm */
+
+/* ---------- positions in a cube (x, y, z from 0 to 1; y is up) ---------- */
+const CORN=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,0,1],[0,1,1],[1,1,1]];
+const FACE=[[.5,.5,0],[.5,.5,1],[.5,0,.5],[.5,1,.5],[0,.5,.5],[1,.5,.5]];
+const EDGE=[[.5,0,0],[.5,1,0],[.5,0,1],[.5,1,1],[0,.5,0],[1,.5,0],[0,.5,1],[1,.5,1],[0,0,.5],[1,0,.5],[0,1,.5],[1,1,.5]];
+const BODY=[[.5,.5,.5]];
+const TB=[[.5,1,.5],[.5,0,.5]];                                  /* top and bottom face centers only */
+const VEDGE=[[0,.5,0],[1,.5,0],[0,.5,1],[1,.5,1]];                /* the 4 vertical edges */
+const TET8=[[.25,.25,.25],[.75,.25,.25],[.25,.75,.25],[.25,.25,.75],[.75,.75,.25],[.75,.25,.75],[.25,.75,.75],[.75,.75,.75]];
+const TET4=[[.25,.25,.25],[.75,.75,.25],[.75,.25,.75],[.25,.75,.75]];
+const onB=v=>v===0||v===1;
+const siteOf=p=>['inside','face','edge','corner'][p.filter(onB).length];
+const SHARE={corner:1/8,edge:1/4,face:1/2,inside:1},SHTXT={corner:'1/8',edge:'1/4',face:'1/2',inside:'1'};
+const countIn=ps=>ps.reduce((s,p)=>s+SHARE[siteOf(p)],0);
+const PLURAL={corner:'corners',edge:'edges',face:'faces',inside:'inside'};
+/* counting table: rows "8 corners × 1/8 = 1" for one list of positions */
+function tallyRows(ps){const by={};ps.forEach(p=>{const s=siteOf(p);by[s]=(by[s]||0)+1});
+ return ['corner','edge','face','inside'].filter(s=>by[s]).map(s=>[s,by[s],by[s]*SHARE[s]])}
+const tallyTxt=ps=>tallyRows(ps).map(([s,n,v])=>s==='inside'?`${n} inside × 1 = ${v}`:`${n} ${n===1?s:PLURAL[s]} × ${SHTXT[s]} = ${v}`).join(', ');
+const cellAtoms=k=>k==='sc'?CORN:k==='bcc'?CORN.concat(BODY):CORN.concat(FACE);
+/* counting practice: corners plus other sets */
+const COUNT_SETS=[
+ {id:'sc',parts:[],name:'corners only'},{id:'bcc',parts:['body'],name:'corners + body center'},{id:'fcc',parts:['faces'],name:'corners + face centers'},
+ {id:'edges',parts:['edges'],name:'corners + edge centers'},{id:'tb',parts:['tb'],name:'corners + top and bottom face centers'},
+ {id:'fb',parts:['faces','body'],name:'corners + face centers + body center'},{id:'eb',parts:['edges','body'],name:'corners + edge centers + body center'},
+ {id:'fe',parts:['faces','edges'],name:'corners + face centers + edge centers'},{id:'all',parts:['faces','edges','body'],name:'corners + faces + edges + body center'},
+ {id:'ve',parts:['vedge'],name:'corners + the 4 vertical edge centers'},{id:'tbb',parts:['tb','body'],name:'corners + top and bottom faces + body center'}];
+const PART={body:BODY,faces:FACE,edges:EDGE,tb:TB,vedge:VEDGE};
+const setAtoms=s=>CORN.concat(...s.parts.map(p=>PART[p]));
+
+/* ---------- ionic and compound structures for the 3-D viewer ----------
+   kinds: lab (label), sym, col, sz (drawn size), q (charge); sites: one list per kind */
+const ION={Na:['Na⁺','#9a7fd4',.075],K:['K⁺','#9a7fd4',.09],Mg:['Mg²⁺','#9a7fd4',.07],Ca:['Ca²⁺','#9a7fd4',.085],Cs:['Cs⁺','#9a7fd4',.1],Zn:['Zn²⁺','#8a8f98',.07],Cu:['Cu⁺','#d08a4a',.07],
+ Li:['Li⁺','#9a7fd4',.065],Ti:['Ti⁴⁺','#8a8f98',.07],Re:['Re⁶⁺','#8a8f98',.08],Sr:['Sr²⁺','#43b6a8',.1],Au:['Au','#e0b23a',.09],CuM:['Cu','#d08a4a',.085],Ba:['Ba²⁺','#43b6a8',.11],
+ Cl:['Cl⁻','#5fbf6a',.11],Br:['Br⁻','#b0573e',.12],S:['S²⁻','#e3c440',.11],F:['F⁻','#8fd0e8',.09],O:['O²⁻','#e0675a',.095]};
+const STRUCTS=[
+ {id:'nacl',name:'rock salt (NaCl)',sp:[['Na',EDGE.concat(BODY)],['Cl',CORN.concat(FACE)]],f:'NaCl'},
+ {id:'mgo',name:'rock salt (NaCl)',sp:[['Mg',EDGE.concat(BODY)],['O',CORN.concat(FACE)]],f:'MgO'},
+ {id:'kbr',name:'rock salt (NaCl)',sp:[['K',CORN.concat(FACE)],['Br',EDGE.concat(BODY)]],f:'KBr'},
+ {id:'cscl',name:'cesium chloride (CsCl)',sp:[['Cs',BODY],['Cl',CORN]],f:'CsCl'},
+ {id:'zns',name:'zinc blende (ZnS)',sp:[['Zn',TET4],['S',CORN.concat(FACE)]],f:'ZnS'},
+ {id:'caf2',name:'fluorite (CaF₂)',sp:[['Ca',CORN.concat(FACE)],['F',TET8]],f:'CaF₂'},
+ {id:'li2o',name:'antifluorite (Li₂O)',sp:[['Li',TET8],['O',CORN.concat(FACE)]],f:'Li₂O'},
+ {id:'cu2o',name:'cuprite (Cu₂O)',sp:[['Cu',TET4],['O',CORN.concat(BODY)]],f:'Cu₂O'},
+ {id:'reo3',name:'ReO₃',sp:[['Re',CORN],['O',EDGE]],f:'ReO₃'},
+ {id:'tio2',name:'rutile (TiO₂)',sp:[['Ti',CORN.concat(BODY)],['O',[[.3,.3,0],[.7,.7,0],[.3,.3,1],[.7,.7,1],[.8,.5,.2],[.2,.5,.8]]]],f:'TiO₂'},
+ {id:'srtio3',name:'perovskite (SrTiO₃)',sp:[['Sr',CORN],['Ti',BODY],['O',FACE]],f:'SrTiO₃'},
+ {id:'cu3au',name:'Cu₃Au alloy',sp:[['Au',CORN],['CuM',FACE]],f:'Cu₃Au'}];
+const symOf=k=>k==='CuM'?'Cu':k;
+function fml(parts){return parts.map(([s,n])=>s+sub(n)).join('')}
+function ratioOf(counts){const g=counts.reduce((a,b)=>gcd(a,b));return counts.map(c=>c/g)}
+
+/* ---------- holes in closest-packed anions ---------- */
+const HOLES=[
+ {cat:'Na⁺',an:'Cl⁻',pack:'cubic closest-packed',hole:'octahedral',f:[1,1],fml:'NaCl',ca:'Na',aa:'Cl'},
+ {cat:'Ni²⁺',an:'O²⁻',pack:'cubic closest-packed',hole:'octahedral',f:[1,1],fml:'NiO',ca:'Ni',aa:'O'},
+ {cat:'Zn²⁺',an:'S²⁻',pack:'cubic closest-packed',hole:'tetrahedral',f:[1,2],fml:'ZnS',ca:'Zn',aa:'S'},
+ {cat:'Zn²⁺',an:'S²⁻',pack:'hexagonal closest-packed',hole:'tetrahedral',f:[1,2],fml:'ZnS',ca:'Zn',aa:'S'},
+ {cat:'Li⁺',an:'O²⁻',pack:'cubic closest-packed',hole:'tetrahedral',f:[1,1],fml:'Li₂O',ca:'Li',aa:'O'},
+ {cat:'Al³⁺',an:'O²⁻',pack:'hexagonal closest-packed',hole:'octahedral',f:[2,3],fml:'Al₂O₃',ca:'Al',aa:'O'},
+ {cat:'Fe³⁺',an:'O²⁻',pack:'hexagonal closest-packed',hole:'octahedral',f:[2,3],fml:'Fe₂O₃',ca:'Fe',aa:'O'},
+ {cat:'Cr³⁺',an:'O²⁻',pack:'hexagonal closest-packed',hole:'octahedral',f:[2,3],fml:'Cr₂O₃',ca:'Cr',aa:'O'},
+ {cat:'Cd²⁺',an:'I⁻',pack:'hexagonal closest-packed',hole:'octahedral',f:[1,2],fml:'CdI₂',ca:'Cd',aa:'I'},
+ {cat:'Cd²⁺',an:'Cl⁻',pack:'cubic closest-packed',hole:'octahedral',f:[1,2],fml:'CdCl₂',ca:'Cd',aa:'Cl'},
+ {cat:'Bi³⁺',an:'I⁻',pack:'hexagonal closest-packed',hole:'octahedral',f:[1,3],fml:'BiI₃',ca:'Bi',aa:'I'}];
+const FRTXT=f=>f[0]===f[1]?'all':f[0]+'/'+f[1];
+/* cations per anion = fraction × (1 octahedral or 2 tetrahedral holes per anion) */
+const catPerAn=h=>h.f[0]/h.f[1]*(h.hole==='octahedral'?1:2);
+
+/* ---------- ionic radii (pm, OpenStax-style values) and the radius-ratio rule ---------- */
+const RAD={Li:['Li⁺',76,1],Na:['Na⁺',102,1],K:['K⁺',138,1],Rb:['Rb⁺',152,1],Cs:['Cs⁺',167,1],Be:['Be²⁺',45,2],Mg:['Mg²⁺',72,2],Ca:['Ca²⁺',100,2],Sr:['Sr²⁺',118,2],Ba:['Ba²⁺',135,2],Zn:['Zn²⁺',74,2],
+ F:['F⁻',133,-1],Cl:['Cl⁻',181,-1],Br:['Br⁻',196,-1],I:['I⁻',220,-1],O:['O²⁻',140,-2],S:['S²⁻',184,-2]};
+const holeFor=x=>x<0.414?'tetrahedral':x<0.732?'octahedral':'cubic';
+const CNOF={tetrahedral:4,octahedral:6,cubic:8};
+const MM={Li:6.941,Na:22.99,K:39.10,Rb:85.47,Cs:132.9,Mg:24.31,Ca:40.08,Sr:87.62,Ba:137.3,F:19.00,Cl:35.45,Br:79.90,I:126.9,O:16.00,S:32.06};
+
+/* ---------- X-rays ---------- */
+const XR=[['Cu Kα',154.1],['Mo Kα',71.07],['Co Kα',179.0],['Cr Kα',229.0]];
+
+/* ---------- types of solids (OpenStax 10.5, Table 10.4) ---------- */
+const TYPES={ionic:{n:'ionic solid',unit:'positive and negative ions',force:'ionic bonds (attraction between opposite charges)',props:'hard and brittle, high melting point, conducts only when melted or dissolved'},
+ metallic:{n:'metallic solid',unit:'metal atoms (cations in a "sea" of electrons)',force:'metallic bonds',props:'shiny, malleable, ductile, conducts as a solid; melting points from low to very high'},
+ network:{n:'covalent network solid',unit:'atoms',force:'covalent bonds in a 3-D network',props:'very hard, very high melting point, usually does not conduct'},
+ molecular:{n:'molecular solid',unit:'molecules (or noble-gas atoms)',force:'intermolecular forces (dispersion, dipole–dipole, hydrogen bonds)',props:'soft, low melting point, does not conduct'}};
+const TYPEKEYS=Object.keys(TYPES);
+/* name, formula, type, melting point °C (null when it sublimes or has no sharp melting point) */
+const SOLIDS=[
+ ['sodium chloride','NaCl','ionic',801],['potassium bromide','KBr','ionic',734],['magnesium oxide','MgO','ionic',2852],['calcium fluoride','CaF₂','ionic',1418],
+ ['potassium nitrate','KNO₃','ionic',334],['calcium oxide','CaO','ionic',2613],['sodium fluoride','NaF','ionic',993],['aluminum oxide','Al₂O₃','ionic',2072],
+ ['silver chloride','AgCl','ionic',455],['ammonium chloride','NH₄Cl','ionic',null],['sodium iodide','NaI','ionic',661],['potassium chloride','KCl','ionic',770],
+ ['copper','Cu','metallic',1085],['iron','Fe','metallic',1538],['sodium','Na','metallic',98],['aluminum','Al','metallic',660],['tungsten','W','metallic',3422],
+ ['silver','Ag','metallic',962],['gold','Au','metallic',1064],['magnesium','Mg','metallic',650],['lead','Pb','metallic',327],['nickel','Ni','metallic',1455],
+ ['diamond','C','network',null],['graphite','C','network',null],['quartz','SiO₂','network',1713],['silicon carbide','SiC','network',2730],['silicon','Si','network',1414],
+ ['boron nitride','BN','network',null],['germanium','Ge','network',938],
+ ['ice','H₂O','molecular',0],['dry ice','CO₂','molecular',null],['iodine','I₂','molecular',114],['sulfur','S₈','molecular',115],['white phosphorus','P₄','molecular',44],
+ ['sucrose (table sugar)','C₁₂H₂₂O₁₁','molecular',186],['naphthalene (mothballs)','C₁₀H₈','molecular',80],['solid argon','Ar','molecular',-189],['solid methane','CH₄','molecular',-182],
+ ['glucose','C₆H₁₂O₆','molecular',146],['caffeine','C₈H₁₀N₄O₂','molecular',235],['benzoic acid','C₇H₆O₂','molecular',122]];
+const sName=s=>s[1]===s[0]||/^[A-Z]/.test(s[0])?s[0]:`${s[0]}, ${s[1]}`;
+const degC=t=>(t<0?'−'+(-t):t)+' °C';
+
+/* ---------- question makers ---------- */
+const TWHY={ionic:'Made of a metal cation and a nonmetal anion (or a polyatomic ion), so it is an ionic solid.',
+ metallic:'A metal element, so its atoms share a sea of electrons: a metallic solid.',
+ network:'Its atoms are joined by covalent bonds that run through the whole crystal: a covalent network solid.',
+ molecular:'Made of separate molecules (or single noble-gas atoms) held by intermolecular forces: a molecular solid.'};
+function whyNotType(s){return {
+ 'ionic solid':s[2]==='ionic'?'':'Ionic solids are built from ions: a metal cation with a nonmetal anion, or a polyatomic ion such as NH₄⁺ or NO₃⁻. Look at what this formula is made of.',
+ 'metallic solid':s[2]==='metallic'?'':'Metallic solids are metal elements (or alloys of metals). Is every atom in this formula a metal?',
+ 'covalent network solid':s[2]==='network'?'':'A covalent network has no separate molecules: covalent bonds run through the whole crystal (diamond, graphite, SiO₂, SiC, Si, Ge, BN). Is this one of those?',
+ 'molecular solid':s[2]==='molecular'?'':'Molecular solids are separate molecules held by weak intermolecular forces. Does this one have a metal, or a giant covalent network?'}}
+const tName=k=>TYPES[k].n;
+function mcq(o){o.type='mc';o.options=o.keepOrder?o.options.slice():shuf(o.options.slice());return o}
+const fracTxt=x=>{for(let d=1;d<=6;d++){const n=Math.round(x*d);if(Math.abs(n/d-x)<1e-9)return d===1?String(n):n+'/'+d}return x.toFixed(3)};
+const GEN={};
+/* ===== Types of Solids (10.5) ===== */
+const T_CONCEPT=[
+ {topic:'Why ionic solids are brittle',prompt:'Why does a salt crystal shatter when you hit it with a hammer?',answer:'Shifting a layer puts like charges next to each other, and they repel',
+  wrong:{'The ionic bonds are weak':'Ionic bonds are strong: that is why salts melt so high. The problem is what happens when layers slide.','Salt is made of separate molecules':'Salt has no separate molecules. It is a lattice of Na⁺ and Cl⁻ ions.','Electrons cannot move between the ions':'True, but that explains why solid salt does not conduct, not why it shatters.'},
+  hint:'Picture the + and − ions in rows. What happens if one row slides over by one ion?',why:'In an ionic crystal, + ions sit next to − ions. A sharp blow slides one layer, so + meets + and − meets −. The like charges repel and the crystal cracks: ionic solids are <b>brittle</b>.',video:'lattice'},
+ {topic:'Why metals bend',prompt:'Why can a metal be hammered into a thin sheet without breaking?',answer:'The cations sit in a sea of electrons that moves with them, so layers can slide',
+  wrong:{'Metal atoms are held by weak dispersion forces':'Metallic bonds are not dispersion forces: most metals melt far above room temperature.','Metals have no crystal structure':'Metals are crystalline (simple cubic, BCC, FCC or hcp).','Metal atoms are joined by covalent bonds in a network':'A covalent network is rigid and brittle (diamond, quartz). Metals bend.'},
+  hint:'Think about the "sea of electrons" in a metal.',why:'Metal cations sit in a sea of shared electrons. When a layer slides, the electrons move too and keep holding the cations together, so metals are <b>malleable</b> and <b>ductile</b>.',video:'bonds'},
+ {topic:'Conducting solids',prompt:'Solid NaCl does not conduct electricity, but melted NaCl does. Why?',answer:'In the melt, the ions are free to move',
+  wrong:{'Melting frees electrons from the chloride ions':'Charge is carried by moving ions here, not by electrons pulled off Cl⁻.','Melting breaks NaCl into Na and Cl atoms':'The melt is still Na⁺ and Cl⁻ ions, not neutral atoms.','Solid NaCl has no charged particles':'Solid NaCl is all charged particles (Na⁺ and Cl⁻). They are just locked in place.'},
+  hint:'To conduct, charged particles must be able to move.',why:'Solid NaCl is made of ions, but they are locked in the lattice. In the liquid (or in water) the <b>ions can move</b>, so it conducts.',video:'lattice'},
+ {topic:'Graphite conducts',prompt:'Diamond and graphite are both pure carbon. Why does graphite conduct electricity and diamond does not?',answer:'Graphite has electrons that are delocalized across each flat layer',
+  wrong:{'Graphite is a metal':'Graphite is a covalent network of carbon, not a metal.','Diamond has no electrons between atoms':'Diamond has bonding electrons, but each pair is locked in one C–C bond.','Graphite layers are held by ionic bonds':'Graphite layers are held by weak dispersion forces, not ionic bonds.'},
+  hint:'In graphite each C makes 3 bonds in a flat sheet. Where does the 4th electron go?',why:'Each C in graphite bonds to 3 others in a flat hexagonal sheet. The leftover electrons are <b>delocalized over the whole layer</b>, so graphite conducts along the layers. In diamond each C bonds to 4 others and every electron is held in a bond.',video:'bonds'},
+ {topic:'Network solids melt high',prompt:'Why does quartz (SiO₂) melt at about 1700 °C, while dry ice (CO₂) turns to gas at −78 °C?',answer:'Melting quartz breaks covalent bonds; dry ice only overcomes dispersion forces',
+  wrong:{'Si is heavier than C':'Mass alone cannot explain a 1800 °C gap. Look at what holds each solid together.','Quartz is ionic and dry ice is molecular':'Quartz is a covalent network, not ionic: Si and O share electrons.','CO₂ molecules are polar':'CO₂ is linear, so it is nonpolar. It has only dispersion forces.'},
+  hint:'What must break to melt each solid: bonds or intermolecular forces?',why:'Quartz is a <b>covalent network</b>: every Si–O bond runs through the crystal, so melting breaks covalent bonds. Dry ice is a <b>molecular solid</b>: only weak dispersion forces hold the CO₂ molecules together.',video:'mp'},
+ {topic:'Molecular solids',prompt:'Iodine (I₂) is a soft solid that melts at 114 °C. What holds the I₂ molecules together in the solid?',answer:'Dispersion forces',
+  wrong:{'Covalent bonds between molecules':'The covalent bond is inside each I₂ molecule. Between molecules there are only intermolecular forces.','Ionic bonds':'I₂ has no ions: both atoms are the same element.','Metallic bonds':'Iodine is a nonmetal: no sea of electrons.'},
+  hint:'I₂ is a nonpolar molecule.',why:'I₂ is nonpolar, so the only force between molecules is <b>dispersion</b>. Iodine is big and polarizable, which is why it is a solid at room temperature, but the forces are still weak, so it is soft and melts low.',video:'mp'},
+ {topic:'Crystalline vs. amorphous',prompt:'Glass softens over a range of temperatures instead of melting at one temperature. Why?',answer:'Glass is amorphous: its particles have no long-range order',
+  wrong:{'Glass is a covalent network crystal':'A crystal melts sharply because every particle is held the same way. Glass is not a crystal.','Glass is a supercooled gas':'Glass is a solid, not a gas.','Glass is a metallic solid':'Glass (mostly SiO₂) has no metal sea of electrons.'},
+  hint:'In a crystal, every particle sits in an identical spot. What if the spots are all different?',why:'Glass is <b>amorphous</b>: its particles are arranged at random, so the attractions vary from place to place. Weaker spots give way first, so glass softens over a range. A crystal (like quartz) melts at one sharp temperature.',video:'crystal'},
+ {topic:'Fullerene',prompt:'Which form of carbon makes a molecular solid?',answer:'C₆₀ (buckminsterfullerene)',
+  wrong:{'Diamond':'Diamond is a covalent network: every C is bonded into one giant 3-D web.','Graphite':'Graphite is a covalent network of flat sheets (the sheets are held together by dispersion forces).','Graphene':'Graphene is one sheet of graphite: a 2-D covalent network.'},
+  hint:'Which one is made of separate, soccer-ball-shaped molecules?',why:'C₆₀ is a separate <b>molecule</b> shaped like a soccer ball. In the solid, C₆₀ molecules are held by dispersion forces, so it is a <b>molecular solid</b>.',video:'bonds'}];
+const ALLO=[['diamond','Each C bonds to 4 other C atoms in a 3-D tetrahedral network. It is the hardest natural substance and does not conduct.'],
+ ['graphite','Flat sheets of hexagonal C rings stacked in layers held by dispersion forces. It is slippery and conducts along the sheets.'],
+ ['graphene','A single sheet of graphite, only one atom thick.'],
+ ['a carbon nanotube','A sheet of hexagonal C rings rolled into a hollow cylinder.'],
+ ['buckminsterfullerene (C₆₀)','A hollow ball of 60 C atoms made of 5- and 6-membered rings, like a soccer ball.']];
+const DEFECTS={vacancy:'a vacancy (an empty lattice site)',interstitial:'an interstitial impurity (an extra particle squeezed between lattice sites)',substitutional:'a substitutional impurity (a different particle in a lattice site)'};
+const DOPE=[['Si','P','n'],['Si','As','n'],['Si','Sb','n'],['Ge','As','n'],['Ge','P','n'],['Si','B','p'],['Si','Al','p'],['Si','Ga','p'],['Ge','Ga','p'],['Ge','B','p']];
+const GRP={P:15,As:15,Sb:15,B:13,Al:13,Ga:13};
+GEN.types=function(){const k=wpick({classify:4,props:2,high:1,low:1,ionicmp:1.5,concept:2.5,amor:1,defect:1,allo:1,dope:.7});
+ const opts4=TYPEKEYS.map(tName);
+ if(k==='classify'){const s=pick(SOLIDS);return mcq({sec:'10.5',video:'bonds',topic:'Classify the solid',prompt:`What type of solid is <b>${sName(s)}</b>?`,options:opts4,answer:tName(s[2]),
+  hint:'Metal + nonmetal (or a polyatomic ion) → ionic. Metal element → metallic. C, Si, Ge, SiO₂, SiC, BN → network. Other nonmetal molecules → molecular.',
+  why:TWHY[s[2]]+` Typical properties: ${TYPES[s[2]].props}.`,whyNot:whyNotType(s)})}
+ if(k==='props'){const D={ionic:['Hard, brittle crystals that melt at 801 °C. The solid does not conduct, but the melt does.','Shatters when struck. Dissolves in water to make a solution that conducts electricity.','Melts at 2852 °C. Conducts only when melted.'],
+   metallic:['Shiny, can be hammered into thin sheets, and conducts electricity as a solid.','Can be drawn into wire and conducts heat and electricity well. Melts at 1085 °C.','A soft, silvery solid that can be cut with a knife, conducts electricity, and melts at 98 °C.'],
+   network:['Extremely hard, melts above 1700 °C, is insoluble in water, and does not conduct.','One of the hardest substances known. Does not melt below 2700 °C and is a poor conductor.'],
+   molecular:['Soft white crystals that melt at 80 °C and do not conduct, even when melted.','Changes straight from solid to gas at −78 °C. Soft, and does not conduct.','Brittle yellow crystals that melt at 115 °C and do not conduct electricity.']};
+  const t=pick(TYPEKEYS),d=pick(D[t]);const WN={ionic:'Ionic solids are hard and brittle, melt high, and conduct only when melted or dissolved.',metallic:'Metallic solids are shiny, bend instead of breaking, and conduct even as a solid.',network:'Covalent network solids are very hard and melt very high, and usually do not conduct.',molecular:'Molecular solids are soft, melt low, and do not conduct.'};
+  const wn={};TYPEKEYS.forEach(x=>{if(x!==t)wn[tName(x)]=WN[x]+' Does that match every clue here?'});
+  return mcq({sec:'10.5',video:'bonds',topic:'Properties of solids',prompt:'Which type of solid fits this description?',html:`<b>${d}</b>`,options:opts4,answer:tName(t),
+   hint:'Use the clues: conducts as a solid → metallic; conducts only when melted → ionic; very hard and very high melting → network; soft and low melting → molecular.',why:`${TYPES[t].n[0].toUpperCase()+TYPES[t].n.slice(1)}s are ${TYPES[t].props}.`,whyNot:wn})}
+ if(k==='high'||k==='low'){const hi=k==='high';
+  for(let tries=0;tries<400;tries++){const set=TYPEKEYS.map(t=>pick(SOLIDS.filter(s=>s[2]===t&&s[3]!==null&&s[0]!=='tungsten'&&(hi?(t!=='ionic'||s[3]<1500):(s[3]>150||t==='molecular')))));
+   const srt=set.slice().sort((a,b)=>b[3]-a[3]);const best=hi?srt[0]:srt[3],next=hi?srt[1]:srt[2];if(Math.abs(best[3]-next[3])<250)continue;
+   if(hi&&best[2]!=='network')continue;if(!hi&&best[2]!=='molecular')continue;
+   const wn={};set.forEach(s=>{if(s!==best)wn[sName(s)]=`${sName(s)} is a ${tName(s[2])} (${s[3]===null?'':'melts at '+degC(s[3])}). ${hi?'Something else needs more energy to melt.':'Something else melts lower.'}`});
+   return mcq({sec:'10.5',video:'mp',topic:hi?'Highest melting point':'Lowest melting point',prompt:`Which solid has the ${hi?'<b>highest</b>':'<b>lowest</b>'} melting point?`,options:set.map(sName),answer:sName(best),
+    hint:hi?'Name the type of each solid. Breaking covalent bonds through a whole network, or many strong ionic attractions, takes the most energy.':'Name the type of each solid. Which one is held only by weak intermolecular forces?',
+    why:`${sName(best)} is a <b>${tName(best[2])}</b>. ${hi?(best[2]==='network'?'Melting it means breaking covalent bonds all through the crystal.':'Its ions have large charges, so the attractions are very strong.'):'Only weak intermolecular forces hold its particles together.'} Melting points: ${srt.map(s=>`${sName(s)} ${degC(s[3])}`).join('; ')}.`,whyNot:wn})}}
+ if(k==='ionicmp'){const SETS=[['NaF','NaCl','NaI'],['NaCl','KCl','KBr'],['MgO','NaCl','KBr'],['CaO','KCl','NaI'],['NaF','KCl','NaI'],['MgO','CaF₂','NaCl']];
+  const fs=pick(SETS),ss=fs.map(f=>SOLIDS.find(s=>s[1]===f)),best=ss.slice().sort((a,b)=>b[3]-a[3])[0];
+  const charge2=['MgO','CaO'].includes(best[1]);const wn={};ss.forEach(s=>{if(s!==best)wn[sName(s)]=`${sName(s)} melts at ${degC(s[3])}. Compare the ion charges first, then the ion sizes.`});
+  return mcq({sec:'10.5',video:'lattice',topic:'Ionic melting points',prompt:'All three are ionic solids. Which has the <b>highest</b> melting point?',options:ss.map(sName),answer:sName(best),
+   hint:'Stronger attraction between ions → higher melting point. Bigger charges matter most; smaller ions (closer together) come next.',
+   why:charge2?`${sName(best)} has 2+ and 2− ions. Doubling both charges makes the attraction about 4 times stronger than in a 1+/1− salt. Melting points: ${ss.map(s=>`${s[1]} ${degC(s[3])}`).join('; ')}.`:`All are 1+/1− salts, so size decides: ${best[1]} has the smallest ions, which sit closest together and attract most strongly. Melting points: ${ss.map(s=>`${s[1]} ${degC(s[3])}`).join('; ')}.`,whyNot:wn})}
+ if(k==='concept'){const c=pick(T_CONCEPT);return mcq({sec:'10.5',video:c.video,topic:c.topic,prompt:c.prompt,options:[c.answer,...Object.keys(c.wrong)],answer:c.answer,hint:c.hint,why:c.why,whyNot:c.wrong})}
+ if(k==='amor'){const A=[['window glass','amorphous'],['obsidian (volcanic glass)','amorphous'],['rubber','amorphous'],['candle wax','amorphous'],['a plastic bottle (polyethylene)','amorphous'],['cotton candy (glassy sugar)','amorphous'],
+   ['quartz','crystalline'],['table salt','crystalline'],['ice','crystalline'],['sugar crystals','crystalline'],['copper wire','crystalline'],['diamond','crystalline']];const s=pick(A);
+  return mcq({sec:'10.5',video:'crystal',topic:'Crystalline vs. amorphous',prompt:`Is <b>${s[0]}</b> crystalline or amorphous?`,options:['crystalline','amorphous'],answer:s[1],
+   hint:'Crystalline: a repeating pattern and a sharp melting point. Amorphous: no long-range order; it softens over a range of temperatures.',
+   why:s[1]==='amorphous'?`${s[0][0].toUpperCase()+s[0].slice(1)} has no long-range order, so it softens over a range of temperatures instead of melting sharply: <b>amorphous</b>.`:`${s[0][0].toUpperCase()+s[0].slice(1)} has particles in a repeating pattern and melts at one sharp temperature: <b>crystalline</b>.`,
+   whyNot:{crystalline:'A crystal has a repeating pattern and melts sharply. This material softens gradually: its particles are jumbled.',amorphous:'Amorphous solids (glass, rubber, plastics) have no long-range order. This one has a regular repeating pattern.'}})}
+ if(k==='defect'){const d=pick(Object.keys(DEFECTS));
+  return mcq({sec:'10.5',video:'crystal',topic:'Crystal defects',prompt:'What kind of crystal defect is shown?',html:defectSVG(d),options:Object.values(DEFECTS),answer:DEFECTS[d],
+   hint:'Is a lattice spot empty, is something squeezed between spots, or is a spot filled by a different particle?',why:`The drawing shows <b>${DEFECTS[d]}</b>. Defects like these change a crystal's strength, color and conductivity.`,
+   whyNot:{[DEFECTS.vacancy]:'A vacancy is a lattice spot with nothing in it. Is there an empty spot?',[DEFECTS.interstitial]:'An interstitial particle sits between the regular lattice spots. Is there one off the grid?',[DEFECTS.substitutional]:'A substitutional impurity replaces a host particle in a regular lattice spot. Is there a different color in the grid?'}})}
+ if(k==='allo'){const a=pick(ALLO),wn={};ALLO.forEach(x=>{if(x!==a)wn[x[0]]=`That is ${x[0]}: ${x[1].charAt(0).toLowerCase()+x[1].slice(1)}`});
+  return mcq({sec:'10.5',video:'bonds',topic:'Forms of carbon',prompt:'Which form of carbon is described?',html:a[1],options:ALLO.map(x=>x[0]),answer:a[0],hint:'Diamond: 3-D. Graphite: stacked sheets. Graphene: one sheet. Nanotube: a rolled sheet. C₆₀: a ball.',why:`<b>${a[0][0].toUpperCase()+a[0].slice(1)}</b>: ${a[1]}`,whyNot:wn})}
+ /* dope */
+ const [h,d,t]=pick(DOPE),hg=14,dg=GRP[d];
+ return mcq({sec:'10.5',video:'bonds',topic:'Doping semiconductors',prompt:`A small amount of ${d} is added to pure ${h}. What kind of semiconductor forms?`,options:['n-type','p-type'],answer:t+'-type',
+  hint:`${h} is in group 14 (4 valence electrons). How many valence electrons does ${d} have?`,
+  why:t==='n'?`${d} (group ${dg}) has 5 valence electrons, one more than ${h}. The extra electron can move: <b>n-type</b> (negative carriers).`:`${d} (group ${dg}) has 3 valence electrons, one fewer than ${h}. Each missing electron is a "hole" that acts like a moving positive charge: <b>p-type</b>.`,
+  whyNot:{'n-type':`n-type needs a dopant with MORE valence electrons than ${h} (group 15, like P or As). ${d} is in group ${dg}.`,'p-type':`p-type needs a dopant with FEWER valence electrons than ${h} (group 13, like B or Ga). ${d} is in group ${dg}.`}})};
+
+/* ===== Cell Builder (10.6) ===== */
+GEN.build=function(){const k=wpick({ident:2,count:3,cn:1.2,touch:1,ar:1,pack:1,share:1,close:1.2,metal:.8});
+ const opts=CELLKEYS.map(c=>CELLS[c].name),cellWN={'simple cubic':'Simple cubic has atoms only at the 8 corners.','body-centered cubic':'Body-centered cubic has the 8 corners plus one atom in the very center of the cube.','face-centered cubic':'Face-centered cubic has the 8 corners plus one atom in the center of each of the 6 faces.'};
+ if(k==='ident'){const c=pick(CELLKEYS);const wn={};opts.forEach(o=>{if(o!==CELLS[c].name)wn[o]=cellWN[o]+' Turn the cell and look again.'});
+  return mcq({sec:'10.6',topic:'Name the cubic cell',prompt:'Which cubic unit cell is this? Drag it to turn it.',cell:{atoms:cellAtoms(c).map(p=>({p,k:0})),kinds:[{lab:'metal atom',col:'#6aa9e0'}],space:c},
+   options:opts,answer:CELLS[c].name,hint:'Look past the corners: is there an atom in the middle of the cube? In the middle of each face?',
+   why:`Corners${c==='bcc'?' + one atom at the body center':c==='fcc'?' + one atom at the center of each face':' only'}: <b>${CELLS[c].name}</b>. It holds ${CELLS[c].n} atom${CELLS[c].n>1?'s':''} per cell.`,whyNot:wn})}
+ if(k==='count'){const s=pick(COUNT_SETS),ps=setAtoms(s),n=countIn(ps);
+  return {sec:'10.6',topic:'Count atoms per cell',type:'num',prompt:'How many atoms does this unit cell hold in total? Tap any atom to see what fraction of it is inside.',cell:{atoms:ps.map(p=>({p,k:0})),kinds:[{lab:'atom',col:'#6aa9e0'}]},
+   answer:n,abs:0.01,unit:'atoms',hint:'A corner atom is shared by 8 cells (1/8 inside), an edge atom by 4 (1/4), a face atom by 2 (1/2). An atom fully inside counts 1.',
+   why:`Count each kind of spot:<table class="tally">${tallyRows(ps).map(([s,c,v])=>`<tr><td>${c} ${s==='inside'?'inside':c===1?s:PLURAL[s]}</td><td>× ${SHTXT[s]}</td><td>= ${v}</td></tr>`).join('')}</table>Total = <b>${n} atom${n===1?'':'s'}</b> per unit cell.`,
+   traps:[[ps.length,`🔎 ${ps.length} counts every atom you can see as a whole atom. Most of them are shared with neighboring cells: tap one to see its share.`]]}}
+ if(k==='cn'){const c=pick(CELLKEYS),C=CELLS[c];const wn={'4':'4 neighbors is tetrahedral, as in the holes of closest packing or in zinc blende, not in these metal cells.','6':'6 nearest neighbors (up, down, left, right, front, back) is the simple cubic count.','8':'8 neighbors is body-centered cubic: the center atom touches the 8 corners.','12':'12 is the most possible for equal spheres: closest packing (FCC/ccp and hcp).'};delete wn[String(C.cn)];
+  const atoms=cellAtoms(c).map(p=>({p,k:0,hl:c==='bcc'?1:0}));
+  return mcq({sec:'10.6',topic:'Coordination number',prompt:`What is the coordination number of each atom in a <b>${C.name}</b> metal?`,cell:{atoms,kinds:[{lab:'atom',col:'#6aa9e0'}]},options:['4','6','8','12'],answer:String(C.cn),
+   hint:'Coordination number = how many other atoms each atom touches. Imagine the cells stacked all around one atom.',
+   why:c==='sc'?'A simple cubic atom touches 6 neighbors: one along each edge direction (up, down, left, right, front, back). <b>CN = 6</b>.':c==='bcc'?'The center atom touches all 8 corner atoms (and every corner atom is the center of the next cell). <b>CN = 8</b>.':'Take any atom: it touches 4 face-center neighbors in each of the 3 planes that cross it (4 × 3 = 12). That is the most possible for equal spheres. <b>CN = 12</b>.',whyNot:wn})}
+ if(k==='touch'){const c=pick(CELLKEYS),C=CELLS[c];const A={'along an edge':'sc','along a face diagonal':'fcc','along the body diagonal':'bcc'};const ans=Object.keys(A).find(x=>A[x]===c);
+  const wn={'along an edge':'Atoms touch along the edge only in simple cubic, where there is nothing else on the edge or faces.','along a face diagonal':'Atoms touch along a face diagonal in face-centered cubic: corner, face center, corner.','along the body diagonal':'Atoms touch along the body diagonal in body-centered cubic: corner, body center, corner.'};delete wn[ans];
+  return mcq({sec:'10.6',topic:'Where atoms touch',prompt:`In a <b>${C.name}</b> cell, where do the atoms touch each other?`,cell:{atoms:cellAtoms(c).map(p=>({p,k:0})),kinds:[{lab:'atom',col:'#6aa9e0'}],space:c,line:c},options:Object.keys(A),answer:ans,
+   hint:'Turn on Space-filling and look for a straight line of atoms that touch.',why:`In ${C.name} the atoms touch <b>${ans}</b>, so ${C.aTxt}.`,whyNot:wn})}
+ if(k==='ar'){const c=pick(CELLKEYS),C=CELLS[c];const T={sc:`${I('a')} = 2${I('r')}`,bcc:`${I('a')} = 4${I('r')}/√3`,fcc:`${I('a')} = 2√2 ${I('r')}`,x:`${I('a')} = 4${I('r')}`};const ans=T[c];
+  const wn={[T.sc]:'a = 2r is simple cubic: two radii fit along one edge.',[T.bcc]:'a = 4r/√3 is body-centered cubic: 4 radii fit along the body diagonal, which is √3 a long.',[T.fcc]:'a = 2√2 r is face-centered cubic: 4 radii fit along the face diagonal, which is √2 a long.',[T.x]:'4 radii never fit along a single edge in these cells: the face or body diagonal is longer than an edge.'};delete wn[ans];
+  return mcq({sec:'10.6',topic:'Edge length and radius',prompt:`For a <b>${C.name}</b> cell, how is the edge length ${I('a')} related to the atomic radius ${I('r')}?`,options:Object.values(T),answer:ans,
+   hint:'Find the line where atoms touch. Edge = a, face diagonal = √2 a, body diagonal = √3 a.',why:c==='sc'?`Atoms touch along an edge: ${EQ(`${I('a')} = ${I('r')} + ${I('r')} = 2${I('r')}`)}`:c==='bcc'?`Atoms touch along the body diagonal (√3 ${I('a')}), which holds 4 radii:${EQ(`√3 ${I('a')} = 4${I('r')}, so ${I('a')} = ${FR('4'+I('r'),'√3')}`)}`:`Atoms touch along a face diagonal (√2 ${I('a')}), which holds 4 radii:${EQ(`√2 ${I('a')} = 4${I('r')}, so ${I('a')} = 2√2 ${I('r')}`)}`,whyNot:wn,keepOrder:1})}
+ if(k==='pack'){const c=pick(CELLKEYS),C=CELLS[c];const P={sc:'52%',bcc:'68%',fcc:'74%'},ans=P[c];const wn={'52%':'52% is simple cubic: lots of empty space.','68%':'68% is body-centered cubic.','74%':'74% is closest packing (FCC/ccp and hcp), the most possible for equal spheres.','34%':'34% is far too little for any of the cubic metal cells (that is the diamond structure).'};delete wn[ans];
+  return mcq({sec:'10.6',topic:'Packing efficiency',prompt:`About what percent of the space in a <b>${C.name}</b> cell is filled by atoms?`,cell:{atoms:cellAtoms(c).map(p=>({p,k:0})),kinds:[{lab:'atom',col:'#6aa9e0'}],space:c,spaceOn:1},options:['34%','52%','68%','74%'],answer:ans,
+   hint:'More atoms packed into the cell → more space filled. Simple cubic < body-centered < face-centered.',why:`${C.name[0].toUpperCase()+C.name.slice(1)}: about <b>${ans}</b> of the space is filled. Order: simple cubic 52% < BCC 68% < FCC 74%.`,whyNot:wn,keepOrder:1})}
+ if(k==='share'){const s=pick(['corner','edge','face','inside']);const ps=s==='corner'?CORN.concat(FACE):s==='edge'?CORN.concat(EDGE):s==='face'?CORN.concat(FACE):CORN.concat(BODY);
+  const target=s==='corner'?[1,1,1]:s==='edge'?[.5,1,1]:s==='face'?[.5,.5,1]:[.5,.5,.5];const atoms=ps.map(p=>({p,k:0,hl:p.join()===target.join()?1:0}));
+  const ans=SHTXT[s];const wn={'1/8':'1/8 is a corner atom: 8 cubes meet at a corner.','1/4':'1/4 is an edge atom: 4 cubes share an edge.','1/2':'1/2 is a face atom: 2 cubes share a face.','1':'1 is an atom fully inside the cell.'};delete wn[ans];
+  return mcq({sec:'10.6',topic:'Shared atoms',prompt:'What fraction of the <b>gold-ringed atom</b> lies inside this unit cell?',cell:{atoms,kinds:[{lab:'atom',col:'#6aa9e0'}],noTap:1},options:['1/8','1/4','1/2','1'],answer:ans,
+   hint:'How many unit cells meet at that spot? Corner: 8 cubes. Edge: 4 cubes. Face: 2 cubes.',why:`That atom sits ${s==='inside'?'fully inside the cell':'on a '+s}, so <b>${ans}</b> of it belongs to this cell.`,whyNot:wn,keepOrder:1})}
+ if(k==='close'){const Q=pick([
+   {p:'Closest-packed layers stacked in an <b>ABCABC…</b> pattern make which structure?',a:'cubic closest packing (face-centered cubic)',h:'ABAB is hexagonal; ABCABC is cubic.',w:'ABCABC stacking gives <b>cubic closest packing</b>, whose unit cell is face-centered cubic. Each atom touches 12 others and 74% of space is filled.'},
+   {p:'Closest-packed layers stacked in an <b>ABAB…</b> pattern make which structure?',a:'hexagonal closest packing',h:'ABAB is hexagonal; ABCABC is cubic.',w:'ABAB stacking gives <b>hexagonal closest packing</b> (hcp), as in Mg, Zn and Ti. CN = 12 and 74% of space is filled, the same as ccp.'},
+   {p:'Which <b>cubic</b> unit cell fills the most space with identical spheres?',a:'face-centered cubic',o:['simple cubic','body-centered cubic','face-centered cubic'],h:'Rank the packing: 52%, 68%, 74%.',w:'Face-centered cubic (cubic closest packing) fills <b>74%</b> of space, the most possible (hcp ties it, but hcp is not cubic). BCC fills 68%, simple cubic 52%.'},
+   {p:'Which structure has the <b>lowest</b> coordination number?',a:'simple cubic',h:'CN: simple cubic 6, BCC 8, closest packing 12.',w:'Simple cubic: each atom touches only <b>6</b> neighbors, so it wastes the most space (52% filled). Polonium is the only element that crystallizes this way.'}]);
+  const O=['simple cubic','body-centered cubic','cubic closest packing (face-centered cubic)','hexagonal closest packing'];
+  const WN={'simple cubic':'Simple cubic is not closest packed: each atom has only 6 neighbors and 52% of space is filled.','body-centered cubic':'Body-centered cubic is not closest packed: CN 8, 68% filled.','cubic closest packing (face-centered cubic)':'Cubic closest packing (FCC) stacks layers ABCABC…, CN 12, 74% filled.','hexagonal closest packing':'Hexagonal closest packing stacks layers ABAB…, CN 12, 74% filled.'};
+  WN['face-centered cubic']='Face-centered cubic fills 74%, the most of the three cubic cells.';WN['simple cubic']=WN['simple cubic'].replace('is not closest packed: each','has 52% filled; each');
+  const OO=Q.o||O,wn={};OO.forEach(o=>{if(o!==Q.a)wn[o]=WN[o]});
+  return mcq({sec:'10.6',topic:'Closest packing',prompt:Q.p,html:/ABCABC|ABAB/.test(Q.p)?layersSVG(/ABCABC/.test(Q.p)):'',options:OO,answer:Q.a,hint:Q.h,why:Q.w,whyNot:wn,keepOrder:1})}
+ /* metal: which structure does a metal have, from n */
+ const m=pick(METALS.filter(x=>x[2]!=='sc')),C=CELLS[m[2]];const wn={};CELLKEYS.forEach(c=>{if(c!==m[2])wn[CELLS[c].name]=`${CELLS[c].name[0].toUpperCase()+CELLS[c].name.slice(1)} has ${CELLS[c].n} atom${CELLS[c].n>1?'s':''} per cell and CN ${CELLS[c].cn}.`});
+ return mcq({sec:'10.6',topic:'Name the cubic cell',prompt:`A metal's cubic unit cell holds <b>${C.n} atoms</b>, and each atom touches <b>${C.cn}</b> others. Which unit cell is it?`,options:opts,answer:C.name,
+  hint:'Simple cubic: 1 atom, CN 6. BCC: 2 atoms, CN 8. FCC: 4 atoms, CN 12.',why:`${C.n} atoms per cell and CN ${C.cn}: <b>${C.name}</b> (like ${m[1]}).`,whyNot:wn,keepOrder:1})};
+
+/* ===== Cell Math (10.6) ===== */
+const mName=m=>`${m[1]} (${m[0]})`;
+GEN.math=function(){const k=wpick({edge:1,radius:1,dens:1.4,rdens:1,which:1,cell:1,mass:.6});
+ const m=pick(METALS),C=CELLS[m[2]],r=m[3],M=m[4];
+ if(k==='edge'){const a=C.aOf(r);return {sec:'10.6',topic:'Edge length from radius',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} has a ${C.name} unit cell, and its atomic radius is ${r} pm. What is the edge length of the unit cell?`,answer:a,sf:3,tol:0.006,unit:'pm',
+  hint:`Where do the atoms touch in ${C.name}? Use ${C.aTxt}.`,why:`In ${C.name}, ${C.aTxt}.${EQ(`${I('a')} = ${m[2]==='sc'?'2 × '+r:m[2]==='bcc'?FR('4 × '+r+' pm','√3'):'2√2 × '+r} ${m[2]==='bcc'?'':'pm '}= <b>${F(a)} pm</b>`)}`,
+  traps:CELLKEYS.filter(c=>c!==m[2]).map(c=>[CELLS[c].aOf(r),`🔎 That uses the ${CELLS[c].name} relation (${CELLS[c].aTxt}). This cell is ${C.name}.`]).concat([[r,'🔎 That is the radius. The edge is longer: find where the atoms touch.']])}}
+ if(k==='radius'){const a=s3(C.aOf(r)),rr=C.rOf(a);return {sec:'10.6',topic:'Radius from edge length',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} crystallizes in a ${C.name} unit cell with an edge length of ${F(a)} pm. What is the atomic radius?`,answer:rr,sf:3,tol:0.006,unit:'pm',
+  hint:`Start from ${C.aTxt} and solve for ${I('r')}.`,why:`From ${C.aTxt}:${EQ(`${C.rWork(a)} = <b>${F(rr)} pm</b>`)}`,
+  traps:CELLKEYS.filter(c=>c!==m[2]).map(c=>[CELLS[c].rOf(a),`🔎 That uses the ${CELLS[c].name} relation. This cell is ${C.name}: ${C.aTxt}.`])}}
+ if(k==='dens'){const a=C.aOf(r),d=densOf(C.n,M,a);return {sec:'10.6',topic:'Density of a metal',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${M} g/mol) has a ${C.name} unit cell and an atomic radius of ${r} pm. What is its density?`,answer:d,sf:3,tol:0.012,unit:'g/cm³',
+  hint:`① ${C.aTxt} ② volume = ${I('a')}³ in cm³ (1 pm = 10⁻¹⁰ cm) ③ mass of the cell = ${C.n} atom${C.n>1?'s':''} × ${FR(I('M'),I('N')+'<sub>A</sub>')} ④ density = mass ÷ volume.`,
+  why:`${EQ(`${I('a')} = ${F(a)} pm = ${F(a*1e-10)} cm`)}${EQ(`${I('V')} = ${I('a')}³ = ${F(Math.pow(a*1e-10,3))} cm³`)}${EQ(`mass = ${FR(`${C.n} × ${M} g/mol`,'6.022 × 10²³ /mol')} = ${F(C.n*M/NA)} g`)}${EQ(`${I('d')} = ${FR('mass',I('V'))} = <b>${F(d)} g/cm³</b>`)}`,
+  traps:[[densOf(C.n,M,a)*1e-30,'🔎 Convert the edge to cm before you cube it: 1 pm = 10⁻¹⁰ cm.'],[densOf(1,M,a),C.n===1?null:`🔎 Count the atoms: a ${C.name} cell holds ${C.n} atoms, not 1.`],
+   ...CELLKEYS.filter(c=>c!==m[2]).map(c=>[densOf(C.n,M,CELLS[c].aOf(r)),`🔎 The edge used the ${CELLS[c].name} relation. For ${C.name}, ${C.aTxt}.`])].filter(t=>t[1])}}
+ if(k==='rdens'){const d=s3(densOf(C.n,M,C.aOf(r))),a=aFromDens(C.n,M,d),rr=C.rOf(a);
+  return {sec:'10.6',topic:'Radius from density',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${M} g/mol) has a ${C.name} unit cell and a density of ${F(d)} g/cm³. What is its atomic radius?`,answer:rr,sf:3,tol:0.012,unit:'pm',
+   hint:`① mass of one cell = ${C.n} × ${FR(I('M'),I('N')+'<sub>A</sub>')} ② ${I('V')} = mass ÷ density ③ ${I('a')} = ∛${I('V')} (convert cm to pm) ④ ${C.aTxt}, solve for ${I('r')}.`,
+   why:`${EQ(`mass = ${FR(`${C.n} × ${M}`,'6.022 × 10²³')} = ${F(C.n*M/NA)} g`)}${EQ(`${I('V')} = ${FR(F(C.n*M/NA)+' g',F(d)+' g/cm³')} = ${F(C.n*M/NA/d)} cm³`)}${EQ(`${I('a')} = ∛${I('V')} = ${F(a*1e-10)} cm = ${F(a)} pm`)}${EQ(`${C.rWork(a)} = <b>${F(rr)} pm</b>`)}`,
+   traps:[[a,'🔎 That is the edge length a. One more step: use '+C.aTxt+' to get r.'],...CELLKEYS.filter(c=>c!==m[2]).map(c=>[CELLS[c].rOf(aFromDens(CELLS[c].n,M,d)),`🔎 That treats it as ${CELLS[c].name}. This metal is ${C.name}: ${C.n} atom${C.n>1?'s':''} per cell and ${C.aTxt}.`])]}}
+ if(k==='which'){const a=s3(C.aOf(r)),d=s3(densOf(C.n,M,a)),Mc=d*NA*Math.pow(a*1e-10,3)/C.n;
+  const pool=shuf(METALS.filter(x=>x!==m&&Math.abs(x[4]-M)/M>0.12));const opts=[m];
+  /* a wrong choice from using the wrong number of atoms per cell, when a metal is near it */
+  CELLKEYS.filter(c=>c!==m[2]).forEach(c=>{const Mw=Mc*C.n/CELLS[c].n,near=pool.find(x=>Math.abs(x[4]-Mw)/Mw<0.08&&!opts.includes(x));if(near&&opts.length<4)opts.push(near)});
+  for(const x of pool){if(opts.length>=4)break;if(!opts.includes(x)&&opts.every(o=>Math.abs(o[4]-x[4])/x[4]>0.12))opts.push(x)}
+  const wn={};opts.forEach(o=>{if(o!==m){const n2=CELLS[m[2]].n*o[4]/Mc;wn[mName(o)]=`${mName(o)} has M = ${o[4]} g/mol. Your molar mass should come out close to the real one. ${Math.abs(n2-Math.round(n2))<0.1&&Math.round(n2)!==C.n?`(That is what you get with ${Math.round(n2)} atom${Math.round(n2)>1?'s':''} per cell: a ${C.name} cell holds ${C.n}.)`:''}`}});
+  return mcq({sec:'10.6',topic:'Identify the metal',prompt:`An unknown metal has a ${C.name} unit cell with an edge length of ${F(a)} pm and a density of ${F(d)} g/cm³. Which metal is it?`,options:opts.map(mName),answer:mName(m),
+   hint:`Find the molar mass:${EQ(`${I('M')} = ${FR(`${I('d')} × ${I('a')}³ × ${I('N')}<sub>A</sub>`,'atoms per cell')}`)}Remember 1 pm = 10⁻¹⁰ cm.`,
+   why:`${EQ(`${I('a')}³ = (${F(a*1e-10)} cm)³ = ${F(Math.pow(a*1e-10,3))} cm³`)}${EQ(`${I('M')} = ${FR(`${F(d)} × ${F(Math.pow(a*1e-10,3))} × 6.022 × 10²³`,String(C.n))} = ${F(Mc)} g/mol`)}That matches <b>${mName(m)}</b> (${M} g/mol).`,whyNot:wn})}
+ if(k==='cell'){const a=s3(C.aOf(r)),d=s3(densOf(C.n,M,a)),n=d*NA*Math.pow(a*1e-10,3)/M;const wn={};CELLKEYS.forEach(c=>{if(c!==m[2])wn[CELLS[c].name]=`${CELLS[c].name[0].toUpperCase()+CELLS[c].name.slice(1)} would need ${CELLS[c].n} atom${CELLS[c].n>1?'s':''} per cell. Work out how many atoms this cell holds.`});
+  return mcq({sec:'10.6',topic:'Atoms per cell from density',prompt:`${mName(m)}, ${M} g/mol, has a cubic unit cell with an edge length of ${F(a)} pm. Its density is ${F(d)} g/cm³. Which cubic cell does it have?`,options:CELLKEYS.map(c=>CELLS[c].name),answer:C.name,
+   hint:`Find atoms per cell:${EQ(`atoms per cell = ${FR(`${I('d')} × ${I('a')}³ × ${I('N')}<sub>A</sub>`,I('M'))}`)}1 → simple cubic, 2 → BCC, 4 → FCC.`,
+   why:`${EQ(`atoms per cell = ${FR(`${F(d)} × (${F(a*1e-10)})³ × 6.022 × 10²³`,String(M))} = ${n.toFixed(2)} ≈ ${C.n}`)}${C.n} atom${C.n>1?'s':''} per cell → <b>${C.name}</b>.`,whyNot:wn,keepOrder:1})}
+ /* mass: mass of one unit cell */
+ const mass=C.n*M/NA;return {sec:'10.6',topic:'Mass of a unit cell',type:'num',prompt:`${m[1][0].toUpperCase()+m[1].slice(1)} (${M} g/mol) has a ${C.name} unit cell. What is the mass of one unit cell, in grams?`,answer:mass,sf:3,tol:0.006,unit:'g',
+  hint:`How many atoms are in one ${C.name} cell? Each atom has a mass of ${FR(I('M'),I('N')+'<sub>A</sub>')}.`,why:`A ${C.name} cell holds ${C.n} atom${C.n>1?'s':''}.${EQ(`mass = ${FR(`${C.n} × ${M} g/mol`,'6.022 × 10²³ /mol')} = <b>${F(mass)} g</b>`)}`,
+  traps:[[M/NA,C.n===1?null:`🔎 That is the mass of one atom. A ${C.name} cell holds ${C.n}.`],[C.n*M,'🔎 Divide by Avogadro\'s number: one cell holds only a few atoms, not a mole.']].filter(t=>t[1])}};
+
+/* ===== Ionic Crystals (10.6) ===== */
+const FOUR=[['nacl','rock salt (NaCl)','The anions are face-centered cubic, and the cations fill <b>all</b> of the octahedral holes.',6,6],
+ ['cscl','cesium chloride (CsCl)','The anions form a simple cubic lattice, and one cation sits in the <b>cubic hole</b> at the center.',8,8],
+ ['zns','zinc blende (ZnS)','The anions are face-centered cubic, and the cations fill <b>half</b> of the tetrahedral holes.',4,4],
+ ['caf2','fluorite (CaF₂)','The <b>cations</b> are face-centered cubic, and the anions fill <b>all</b> of the tetrahedral holes.',8,4]];
+GEN.ionic=function(){const k=wpick({formula:3,cn:1,name:1,holesN:1,holesF:1.3,frac:1,ratio:1.3,edge:1,dens:.8});
+ if(k==='formula'){const S=pick(STRUCTS),kinds=S.sp.map(([e])=>({lab:ION[e][0],col:ION[e][1],sz:ION[e][2]}));
+  const atoms=[];S.sp.forEach(([e,ps],ki)=>ps.forEach(p=>atoms.push({p,k:ki})));
+  const counts=S.sp.map(([,ps])=>countIn(ps)),rat=ratioOf(counts),ans=fml(S.sp.map(([e],i)=>[symOf(e),rat[i]]));
+  const naive=ratioOf(S.sp.map(([,ps])=>ps.length)),cands=new Map();cands.set(ans,'');
+  const nv=fml(S.sp.map(([e],i)=>[symOf(e),naive[i]]));if(!cands.has(nv))cands.set(nv,'That counts every atom you can see as a whole one. Corner atoms count 1/8, edge 1/4, face 1/2, inside 1.');
+  if(S.sp.length===2){const sw=fml(S.sp.map(([e],i)=>[symOf(e),rat[1-i]]));if(!cands.has(sw))cands.set(sw,'Right numbers, wrong order: check the legend to see which color is which ion, then count each one.')}
+  const ALT=S.sp.length===2?[[1,1],[1,2],[2,1],[1,3],[3,1],[2,3],[3,2]]:[[1,1,1],[1,1,3],[1,1,6],[1,2,3],[2,1,4]];
+  for(const r of shuf(ALT)){if(cands.size>=4)break;const f=fml(S.sp.map(([e],i)=>[symOf(e),r[i]]));if(!cands.has(f))cands.set(f,'Count each kind of ion separately: corner × 1/8, edge × 1/4, face × 1/2, inside × 1. Then reduce the ratio.')}
+  const wn={};cands.forEach((v,kk)=>{if(kk!==ans)wn[kk]=v});
+  return mcq({sec:'10.6',video:'lattice',topic:'Formula from a unit cell',prompt:'What is the formula of the compound with this unit cell? Drag to turn it; tap an atom to see its share.',cell:{atoms,kinds},options:[...cands.keys()],answer:ans,
+   hint:'Count each color separately. Corner 1/8, edge 1/4, face 1/2, inside 1. Then write the smallest whole-number ratio.',
+   why:`${S.sp.map(([e,ps])=>`<b>${ION[e][0]}</b>: ${tallyTxt(ps)} → ${countIn(ps)}`).join('<br>')}<br>Ratio ${counts.join(' : ')} = ${rat.join(' : ')} → <b>${ans}</b>${S.name?` (the ${S.name} structure)`:''}.`,whyNot:wn})}
+ if(k==='cn'){const F4=pick(FOUR),cat=Math.random()<.5,S=STRUCTS.find(s=>s.id===F4[0]);const ions=S.sp.map(([e])=>ION[e][0]);
+  const kinds=S.sp.map(([e])=>({lab:ION[e][0],col:ION[e][1],sz:ION[e][2]})),atoms=[];S.sp.forEach(([e,ps],ki)=>ps.forEach(p=>atoms.push({p,k:ki})));
+  const ion=cat?ions[0]:ions[1],ans=String(cat?F4[3]:F4[4]);const wn={'4':'4 neighbors = a tetrahedral hole (zinc blende, and F⁻ in fluorite).','6':'6 neighbors = an octahedral hole (rock salt).','8':'8 neighbors = a cubic hole (CsCl, and Ca²⁺ in fluorite).','12':'12 is closest packing of identical atoms; ions in these salts touch only ions of the opposite charge.'};delete wn[ans];
+  return mcq({sec:'10.6',video:'lattice',topic:'Coordination in ionic crystals',prompt:`In ${S.f} (the ${F4[1]} structure), how many nearest-neighbor ions surround each <b>${ion}</b> ion?`,cell:{atoms,kinds},options:['4','6','8','12'],answer:ans,
+   hint:'Count the ions of the opposite charge touching one ion. Tetrahedral hole → 4, octahedral → 6, cubic → 8.',why:`${F4[2].replace(/<\/?b>/g,'')} Each ${ion} touches <b>${ans}</b> ions of the opposite charge.${F4[0]==='caf2'?' (Fluorite is 8 : 4 because there are twice as many F⁻ as Ca²⁺.)':''}`,whyNot:wn})}
+ if(k==='name'){const F4=pick(FOUR);const wn={};FOUR.forEach(f=>{if(f!==F4)wn[f[1]]=`${f[1][0].toUpperCase()+f[1].slice(1)}: ${f[2].replace(/<\/?b>/g,'')}`});
+  return mcq({sec:'10.6',video:'lattice',topic:'Name the ionic structure',prompt:'Which structure is described?',html:F4[2],options:FOUR.map(f=>f[1]),answer:F4[1],hint:'Which ions form the lattice, and which holes (and how many) do the other ions fill?',why:`That is the <b>${F4[1]}</b> structure. Coordination: ${F4[3]} : ${F4[4]}.`,whyNot:wn})}
+ if(k==='holesN'){const n=pick([1,2,3,4,6,8,10,12,20]),oct=Math.random()<.5,ans=oct?n:2*n;
+  return {sec:'10.6',topic:'Counting holes',type:'num',prompt:`A crystal has ${n} anions in a closest-packed array. How many <b>${oct?'octahedral':'tetrahedral'}</b> holes does it have?`,answer:ans,abs:0.01,unit:'holes',
+   hint:'In closest packing there is 1 octahedral hole and 2 tetrahedral holes for every atom (or ion) in the array.',why:`${oct?'One octahedral hole per anion':'Two tetrahedral holes per anion'}: ${n} × ${oct?1:2} = <b>${ans}</b>.`,
+   traps:[[oct?2*n:n,`🔎 That is the number of ${oct?'tetrahedral':'octahedral'} holes. Closest packing has ${oct?'1 octahedral':'2 tetrahedral'} hole${oct?'':'s'} per atom.`]]}}
+ if(k==='holesF'){const h=pick(HOLES),cpa=catPerAn(h),rat=ratioOf([Math.round(cpa*6),6]),ans=fml([[h.ca,rat[0]],[h.aa,rat[1]]]);
+  const cands=new Map([[ans,'']]);const add=(r,msg)=>{const f=fml([[h.ca,r[0]],[h.aa,r[1]]]);if(!cands.has(f))cands.set(f,msg)};
+  const other=h.hole==='octahedral'?cpa*2:cpa/2;const ro=ratioOf([Math.round(other*6),6]);add(ro,`That uses the ${h.hole==='octahedral'?'tetrahedral (2 per anion)':'octahedral (1 per anion)'} hole count. These are ${h.hole} holes: ${h.hole==='octahedral'?'1':'2'} per anion.`);
+  add([rat[1],rat[0]],'That flips the ratio. Cations per anion = fraction filled × holes per anion.');
+  for(const r of shuf([[1,1],[1,2],[2,1],[2,3],[3,2],[1,3]])){if(cands.size>=4)break;add(r,'Cations per anion = fraction filled × holes per anion (octahedral 1, tetrahedral 2). Check the charges too: the formula must be neutral.')}
+  const wn={};cands.forEach((v,kk)=>{if(kk!==ans)wn[kk]=v});
+  return mcq({sec:'10.6',topic:'Formula from holes',prompt:`The ${h.an} ions are ${h.pack}, and ${h.cat} ions fill <b>${FRTXT(h.f)}</b> of the <b>${h.hole}</b> holes. What is the formula?`,options:[...cands.keys()],answer:ans,
+   hint:'Closest packing: 1 octahedral and 2 tetrahedral holes per anion. Cations per anion = fraction filled × holes per anion.',
+   why:`${h.hole==='octahedral'?'1 octahedral hole':'2 tetrahedral holes'} per ${h.an}:${EQ(`cations per anion = ${FRTXT(h.f)==='all'?'1':FRTXT(h.f)} × ${h.hole==='octahedral'?1:2} = ${fracTxt(cpa)}`)}Ratio ${rat.join(' : ')} → <b>${ans}</b>. Check: the charges of ${h.cat} and ${h.an} balance.`,whyNot:wn})}
+ if(k==='frac'){const h=pick(HOLES),fs=FRTXT(h.f),opts=['1/4','1/3','1/2','2/3','all'];const ans=fs;
+  const wn={};opts.forEach(o=>{if(o!==ans)wn[o]=`With ${o} of the ${h.hole} holes filled, cations per anion would be ${o==='all'?1:o} × ${h.hole==='octahedral'?1:2}. Does that give ${h.fml}?`});
+  return mcq({sec:'10.6',topic:'Fraction of holes filled',prompt:`In ${h.fml}, the ${h.an} ions are ${h.pack} and the ${h.cat} ions sit in <b>${h.hole}</b> holes. What fraction of those holes is filled?`,options:opts,answer:ans,
+   hint:`Find cations per anion from the formula, then divide by the holes per anion (${h.hole==='octahedral'?'1 octahedral':'2 tetrahedral'}).`,
+   why:(()=>{const cpa=catPerAn(h),rt=ratioOf([Math.round(cpa*6),6]);return `${h.fml} has ${rt[0]} ${h.cat} for every ${rt[1]} ${h.an}: ${fracTxt(cpa)} cation per anion. There ${h.hole==='octahedral'?'is 1 octahedral hole':'are 2 tetrahedral holes'} per anion:${EQ(`fraction filled = ${fracTxt(cpa)} ÷ ${h.hole==='octahedral'?1:2} = ${fracTxt(h.f[0]/h.f[1])}`)}So <b>${ans}</b> of the ${h.hole} holes are filled.`})(),whyNot:wn,keepOrder:1})}
+ if(k==='ratio'){let c,a,x;for(let t=0;t<100;t++){c=pick(['Li','Na','K','Rb','Cs','Be','Mg','Ca','Sr','Ba','Zn']);a=pick(['F','Cl','Br','I','O','S']);x=RAD[c][1]/RAD[a][1];if(x>=0.225&&x<=1&&Math.min(Math.abs(x-0.414),Math.abs(x-0.732))>0.025)break}
+  const ans=holeFor(x)+` (CN ${CNOF[holeFor(x)]})`;const opts=['tetrahedral (CN 4)','octahedral (CN 6)','cubic (CN 8)'];
+  const wn={'tetrahedral (CN 4)':'Tetrahedral holes fit small cations: r₊/r₋ from 0.225 to 0.414.','octahedral (CN 6)':'Octahedral holes fit r₊/r₋ from 0.414 to 0.732.','cubic (CN 8)':'Cubic holes fit large cations: r₊/r₋ above 0.732.'};delete wn[ans];
+  return mcq({sec:'10.6',topic:'Radius ratio rule',prompt:`${RAD[c][0]} has a radius of ${RAD[c][1]} pm and ${RAD[a][0]} has a radius of ${RAD[a][1]} pm. Which hole does the radius ratio rule predict for ${RAD[c][0]}?`,options:opts,answer:ans,
+   hint:`Divide: ${I('r')}₊ / ${I('r')}₋. Then 0.225–0.414 → tetrahedral, 0.414–0.732 → octahedral, above 0.732 → cubic.`,why:`${EQ(`${FR(I('r')+'₊',I('r')+'₋')} = ${FR(RAD[c][1]+' pm',RAD[a][1]+' pm')} = ${x.toFixed(3)}`)}${x.toFixed(3)} is ${x<0.414?'between 0.225 and 0.414':x<0.732?'between 0.414 and 0.732':'above 0.732'} → <b>${ans}</b>.`,whyNot:wn,keepOrder:1})}
+ if(k==='edge'){const cs=Math.random()<.35;let c,a;if(cs){c='Cs';a=pick(['Cl','Br','I'])}else{c=pick(['Li','Na','K','Rb','Mg','Ca','Sr','Ba']);a=pick(RAD[c][2]===1?['F','Cl','Br','I']:['O','S'])}
+  const sum=RAD[c][1]+RAD[a][1],ed=cs?2*sum/SQ3:2*sum,f=fml([[c,1],[a,1]]);
+  return {sec:'10.6',topic:'Ionic edge length',type:'num',prompt:`${f} has the ${cs?'cesium chloride':'rock salt (NaCl)'} structure. The ionic radii are ${RAD[c][0]} = ${RAD[c][1]} pm and ${RAD[a][0]} = ${RAD[a][1]} pm. What is the edge length of the unit cell?`,answer:ed,sf:3,tol:0.006,unit:'pm',
+   hint:cs?'In CsCl the cation and anions touch along the body diagonal (√3 a), which holds 2 r₊ + 2 r₋.':'In rock salt the cation and anion touch along the edge: one edge holds r₋ + 2 r₊ + r₋.',
+   why:cs?`The ions touch along the body diagonal:${EQ(`√3 ${I('a')} = 2(${RAD[c][1]} + ${RAD[a][1]}) pm, so ${I('a')} = <b>${F(ed)} pm</b>`)}`:`Along an edge: anion, cation, anion.${EQ(`${I('a')} = 2${I('r')}₊ + 2${I('r')}₋ = 2(${RAD[c][1]} + ${RAD[a][1]}) pm = <b>${F(ed)} pm</b>`)}`,
+   traps:[[sum,'🔎 That is r₊ + r₋, half of the distance you need.'],[cs?2*sum:2*sum/SQ3,cs?'🔎 That is the rock salt relation. In CsCl the ions touch along the body diagonal, not the edge.':'🔎 That is the CsCl relation. In rock salt the ions touch along the edge.']]}}
+ /* dens: density of a rock salt compound */
+ const c=pick(['Li','Na','K','Rb','Mg','Ca','Sr','Ba']),a=pick(RAD[c][2]===1?['F','Cl','Br','I']:['O','S']),f=fml([[c,1],[a,1]]),Mf=Math.round((MM[c]+MM[a])*100)/100;
+ const ed=s3(2*(RAD[c][1]+RAD[a][1])),d=densOf(4,Mf,ed);
+ return {sec:'10.6',topic:'Density of an ionic crystal',type:'num',prompt:`${f} (${Mf.toFixed(2)} g/mol) has the rock salt structure with an edge length of ${F(ed)} pm. What is its density?`,answer:d,sf:3,tol:0.008,unit:'g/cm³',
+  hint:'A rock salt cell holds 4 formula units (4 cations + 4 anions). mass = 4 × M ÷ Nₐ; V = a³ in cm³ (1 pm = 10⁻¹⁰ cm).',
+  why:`${EQ(`mass = ${FR(`4 × ${Mf.toFixed(2)} g/mol`,'6.022 × 10²³ /mol')} = ${F(4*Mf/NA)} g`)}${EQ(`${I('V')} = (${F(ed*1e-10)} cm)³ = ${F(Math.pow(ed*1e-10,3))} cm³`)}${EQ(`${I('d')} = ${FR('mass',I('V'))} = <b>${F(d)} g/cm³</b>`)}`,
+  traps:[[densOf(1,Mf,ed),'🔎 A rock salt cell holds 4 formula units, not 1.'],[densOf(8,Mf,ed),'🔎 That counts 8 formula units. The cell holds 4 cations and 4 anions, which is 4 formula units.'],[d*1e-30,'🔎 Convert the edge to cm before you cube it: 1 pm = 10⁻¹⁰ cm.']]}};
+
+/* ===== X-ray Lab (10.6) ===== */
+const X_CONCEPT=[
+ {topic:'Interference',prompt:'Two X-ray waves leave a crystal with their crests lined up. What happens?',answer:'Constructive interference: a bright spot',wrong:{'Destructive interference: they cancel':'Waves cancel when crests meet troughs (half a wavelength out of step).','The waves change wavelength':'Interference does not change the wavelength.','Nothing: X-rays do not interfere':'X-rays are waves, so they interfere like any light.'},hint:'Crest + crest = ?',why:'Crests lined up with crests add: <b>constructive interference</b>, which makes the bright diffraction spot.'},
+ {topic:'Interference',prompt:'Two X-ray waves leave a crystal with the crests of one lined up with the troughs of the other. What happens?',answer:'Destructive interference: they cancel',wrong:{'Constructive interference: a bright spot':'A bright spot needs crests lined up with crests.','The waves speed up':'Interference does not change the speed of light.','The X-rays are absorbed':'Absorption is a different process. Here the waves simply add to zero.'},hint:'Crest + trough = ?',why:'Crest meets trough, so the waves add to zero: <b>destructive interference</b>, no spot.'},
+ {topic:'Why X-rays',prompt:'Why are X-rays (not visible light) used to find the spacing between atoms in a crystal?',answer:'Their wavelength is about the same size as the spacing between atoms',wrong:{'They are the most energetic light':'Gamma rays have even more energy. What matters is wavelength compared with atom spacing.','They can only be absorbed by metals':'X-rays scatter off the electrons of every kind of atom.','Visible light cannot reach the inside of a crystal':'Many crystals (salt, quartz) are transparent to visible light. The problem is its wavelength: hundreds of nm, much longer than atom spacings.'},hint:'Compare 0.1 nm (X-rays) and 500 nm (visible) with the distance between atoms (about 0.1–0.5 nm).',why:'Diffraction works when the wavelength is similar to the spacing. X-rays have λ ≈ 0.1 nm, about the <b>same size as the distance between atoms</b>.'},
+ {topic:'What diffraction measures',prompt:"What does Bragg's law let you calculate from an X-ray diffraction angle?",answer:'The distance between layers of atoms in the crystal',wrong:{'The mass of each atom':'Diffraction depends on geometry (spacing and angle), not mass.','The charge on each ion':'The diffraction angle comes from layer spacing, not charge.','The melting point of the crystal':'Melting point is measured by heating, not by diffraction.'},hint:'Look at the letters in nλ = 2d sin θ.',why:'In nλ = 2<i>d</i> sin θ, <i>d</i> is the <b>spacing between layers of atoms</b>. Measuring θ (with known λ) gives <i>d</i>, and from that, unit cell sizes and atomic radii.'},
+ {topic:'Bragg trends',prompt:'The same X-rays hit two crystals. Crystal B has a larger spacing d between layers. How does its first diffraction angle compare?',answer:'Smaller angle',wrong:{'Larger angle':'sin θ = nλ/2d: d is in the denominator, so larger d gives smaller sin θ.','Same angle':'The angle depends on d, so changing d changes the angle.','No diffraction at all':'Larger d still diffracts; it just needs a smaller angle.'},hint:'Solve nλ = 2d sin θ for sin θ.',why:'sin θ = nλ/2<i>d</i>. A larger <i>d</i> makes sin θ smaller, so the angle is <b>smaller</b>.'},
+ {topic:'Bragg trends',prompt:'For one crystal, how does the second-order (n = 2) diffraction angle compare with the first-order (n = 1) angle?',answer:'Larger angle',wrong:{'Smaller angle':'sin θ = nλ/2d: doubling n doubles sin θ, so the angle grows.','Same angle':'Each order n has its own angle.','Exactly twice the angle':'sin θ doubles, but θ itself does not exactly double (sin is not a straight line).'},hint:'Solve nλ = 2d sin θ for sin θ, then double n.',why:'sin θ = <i>n</i>λ/2<i>d</i>. Going from n = 1 to n = 2 doubles sin θ, so the angle is <b>larger</b> (but not exactly double).'}];
+GEN.xray=function(){const k=wpick({lab:2,theta:1.2,d:1.2,lam:.8,concept:1.5,po:.6});
+ const [xn,lam]=pick(XR);
+ if(k==='lab'){let d,n,th;for(let t=0;t<50;t++){n=Math.random()<.7?1:2;d=rnd(180,420);const s=n*lam/(2*d);if(s<0.92&&s>0.2){th=deg(Math.asin(s));break}}
+  if(!th){n=1;d=300;th=deg(Math.asin(lam/(2*d)))}
+  return {sec:'10.6',topic:'Bragg lab',type:'bragg',d,lam,n,answer:th,prompt:`<b>Bragg lab:</b> ${xn} X-rays (λ = ${lam} pm) hit layers of atoms ${d} pm apart. Slide the angle until the two reflected waves line up and make the <b>${n===1?'first':'second'} bright spot (n = ${n})</b>.`,
+   hint:`The bright spot appears when the extra path of the lower wave, 2${I('d')} sin θ, equals ${n===1?'one wavelength':'two wavelengths'} (${n} × ${lam} = ${n*lam} pm).`,
+   why:`Bright spot when 2${I('d')} sin θ = ${I('n')}λ:${EQ(`sin θ = ${FR(`${n} × ${lam} pm`,`2 × ${d} pm`)} = ${(n*lam/(2*d)).toFixed(4)}, so θ = <b>${th.toFixed(1)}°</b>`)}`}}
+ if(k==='theta'){let d,n,th;for(;;){n=Math.random()<.75?1:2;d=rnd(150,450);const s=n*lam/(2*d);if(s<0.9&&s>0.1){th=deg(Math.asin(s));break}}
+  return {sec:'10.6',topic:"Bragg's law: find θ",type:'num',prompt:`${xn} X-rays (λ = ${lam} pm) diffract from layers of atoms ${d} pm apart. At what angle θ is the ${n===1?'first':'second'}-order (n = ${n}) reflection?`,answer:th,sf:3,tol:0.006,unit:'°',
+   hint:`${I('n')}λ = 2${I('d')} sin θ. Solve for sin θ, then take sin⁻¹ (calculator in degree mode).`,why:`${EQ(`sin θ = ${FR(I('n')+'λ','2'+I('d'))} = ${FR(`${n} × ${lam} pm`,`2 × ${d} pm`)} = ${(n*lam/(2*d)).toFixed(4)}`)}${EQ(`θ = sin⁻¹(${(n*lam/(2*d)).toFixed(4)}) = <b>${F(th)}°</b>`)}`,
+   traps:[[Math.asin(n*lam/(2*d)),'🔎 That is in radians. Set your calculator to degrees.'],[deg(Math.asin(Math.min(1,n*lam/d))),'🔎 Don\'t forget the 2 in 2d sin θ.'],...(n===2?[[deg(Math.asin(lam/(2*d))),'🔎 That is the first-order angle. Use n = 2.']]:[])]}}
+ if(k==='d'){const n=Math.random()<.8?1:2;let th,d;for(;;){th=rnd(80,350)/10;d=n*lam/(2*Math.sin(rad(th)));if(d>100&&d<600)break}
+  return {sec:'10.6',topic:"Bragg's law: find d",type:'num',prompt:`${xn} X-rays (λ = ${lam} pm) give a ${n===1?'first':'second'}-order (n = ${n}) diffraction peak at θ = ${th.toFixed(1)}°. What is the spacing d between the layers of atoms?`,answer:d,sf:3,tol:0.006,unit:'pm',
+   hint:`${I('n')}λ = 2${I('d')} sin θ, so ${I('d')} = ${FR(I('n')+'λ','2 sin θ')}.`,why:`${EQ(`${I('d')} = ${FR(`${n} × ${lam} pm`,`2 × sin ${th.toFixed(1)}°`)} = <b>${F(d)} pm</b>`)}`,
+   traps:[[n*lam/(2*Math.sin(th)),'🔎 Your calculator is in radians. Switch to degrees.'],[n*lam/Math.sin(rad(th)),'🔎 Divide by 2 sin θ, not just sin θ.'],...(n===2?[[lam/(2*Math.sin(rad(th))),'🔎 This is a second-order peak: use n = 2.']]:[])]}}
+ if(k==='lam'){const n=1,d=rnd(200,400),th=rnd(100,300)/10,L=2*d*Math.sin(rad(th));
+  return {sec:'10.6',topic:"Bragg's law: find λ",type:'num',prompt:`X-rays diffract from layers of atoms ${d} pm apart, with the first-order (n = 1) peak at θ = ${th.toFixed(1)}°. What is the wavelength of the X-rays?`,answer:L,sf:3,tol:0.006,unit:'pm',
+   hint:`${I('n')}λ = 2${I('d')} sin θ with ${I('n')} = 1.`,why:`${EQ(`λ = 2${I('d')} sin θ = 2 × ${d} pm × sin ${th.toFixed(1)}° = <b>${F(L)} pm</b>`)}`,traps:[[2*d*Math.sin(th),'🔎 Your calculator is in radians. Switch to degrees.'],[d*Math.sin(rad(th)),'🔎 Don\'t forget the 2 in 2d sin θ.']]}}
+ if(k==='concept'){const c=pick(X_CONCEPT);return mcq({sec:'10.6',topic:c.topic,prompt:c.prompt,options:[c.answer,...Object.keys(c.wrong)],answer:c.answer,hint:c.hint,why:c.why,whyNot:c.wrong})}
+ /* po: simple cubic polonium-like: d = a, r = a/2 */
+ const th=rnd(130,240)/10,d=lam/(2*Math.sin(rad(th))),r=d/2;
+ return {sec:'10.6',topic:'Radius from diffraction',type:'num',prompt:`A metal has a <b>simple cubic</b> unit cell. ${xn} X-rays (λ = ${lam} pm) reflect from layers of atoms one edge length apart (d = a), with the first-order peak at θ = ${th.toFixed(1)}°. What is the atomic radius?`,answer:r,sf:3,tol:0.008,unit:'pm',
+  hint:`① Bragg: ${I('d')} = ${FR('λ','2 sin θ')} ② here ${I('a')} = ${I('d')} ③ simple cubic: ${I('a')} = 2${I('r')}.`,why:`${EQ(`${I('d')} = ${FR(lam+' pm','2 sin '+th.toFixed(1)+'°')} = ${F(d)} pm = ${I('a')}`)}${EQ(`${I('r')} = ${FR(I('a'),'2')} = <b>${F(r)} pm</b>`)}`,
+  traps:[[d,'🔎 That is the edge length a. In simple cubic, a = 2r.'],[lam/(2*Math.sin(th))/2,'🔎 Your calculator is in radians. Switch to degrees.']]}};
+
+/* ---------- drawings (strings, so tools/check.js can make them too) ---------- */
+function defectSVG(kind){const W=300,H=200,g=40,ox=50,oy=40;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Crystal lattice drawing">`;
+ const hole=[2,1],inter=[2.5,1.5];
+ for(let r=0;r<4;r++)for(let c=0;c<6;c++){const x=ox+c*g,y=oy+r*g;
+  if(kind==='vacancy'&&c===hole[0]&&r===hole[1]){s+=`<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#9aa9b5" stroke-width="2" stroke-dasharray="4 4"/>`;continue}
+  const odd=kind==='substitutional'&&c===3&&r===2;s+=`<circle cx="${x}" cy="${y}" r="15" fill="${odd?'#e0675a':'#6aa9e0'}" stroke="${odd?'#a8453b':'#2f6fa8'}" stroke-width="2"/>`}
+ if(kind==='interstitial')s+=`<circle cx="${ox+inter[0]*g}" cy="${oy+inter[1]*g}" r="8" fill="#f7c968" stroke="#c99a2e" stroke-width="2"/>`;
+ return s+'</svg>'}
+function layersSVG(abc){/* closest-packed layers seen from the side: A, B, C offsets */const off={A:0,B:20,C:40},seq=abc?['A','B','C','A']:['A','B','A','B'];
+ let s='<svg viewBox="0 0 300 170" role="img" aria-label="Stacked layers of spheres">';
+ seq.forEach((L,i)=>{const y=145-i*36;for(let j=0;j<5;j++)s+=`<circle cx="${40+off[L]+j*44}" cy="${y}" r="17" fill="${L==='A'?'#6aa9e0':L==='B'?'#43b6a8':'#e0a84a'}" stroke="#2c4a5e" stroke-width="1.5"/>`;s+=`<text x="16" y="${y+6}" font-size="17" font-weight="800" fill="#22313b">${L}</text>`});
+ return s+'</svg>'}
+/*CORE-END*/
+
+const REFERENCE=[
+ ['Cubic unit cells','<table><tr><th></th><th>atoms</th><th>CN</th><th>touch along</th><th>space</th></tr><tr><td>simple</td><td>1</td><td>6</td><td>edge: '+I('a')+' = 2'+I('r')+'</td><td>52%</td></tr><tr><td>BCC</td><td>2</td><td>8</td><td>body diag: √3 '+I('a')+' = 4'+I('r')+'</td><td>68%</td></tr><tr><td>FCC</td><td>4</td><td>12</td><td>face diag: √2 '+I('a')+' = 4'+I('r')+'</td><td>74%</td></tr></table>'],
+ ['Counting atoms','corner 1/8 · edge 1/4 · face 1/2 · inside 1'],
+ ['Density of a cell',EQ(`${I('d')} = ${FR(`${I('n')} × ${I('M')}`,`${I('N')}<sub>A</sub> × ${I('a')}³`)}`)+`${I('n')} = atoms (or formula units) per cell, ${I('a')} in cm: 1 pm = 10⁻¹⁰ cm, 1 nm = 10⁻⁷ cm. ${I('N')}<sub>A</sub> = 6.022 × 10²³ /mol.`],
+ ['Closest packing','ABAB… = hexagonal (hcp); ABCABC… = cubic (ccp = FCC). Both: CN 12, 74% filled. Per packed atom: 1 octahedral hole and 2 tetrahedral holes.'],
+ ['Radius ratio rule',`${FR(I('r')+'₊',I('r')+'₋')}: 0.225–0.414 tetrahedral (CN 4) · 0.414–0.732 octahedral (CN 6) · above 0.732 cubic (CN 8)`],
+ ['Ionic structures','<b>Rock salt</b> (NaCl): FCC anions, cations in all octahedral holes, 6 : 6, 4 NaCl per cell. <b>CsCl</b>: simple cubic anions, cation in the cubic hole, 8 : 8. <b>Zinc blende</b> (ZnS): FCC anions, cations in half the tetrahedral holes, 4 : 4. <b>Fluorite</b> (CaF₂): FCC cations, anions in all tetrahedral holes, 8 : 4.'],
+ ["Bragg's law",EQ(`${I('n')}λ = 2${I('d')} sin θ`)+`${I('d')} = spacing between layers, θ = angle between the beam and the layers, ${I('n')} = 1, 2, 3… Use degree mode.`],
+ ['Types of solids','<table><tr><td><b>ionic</b></td><td>ions; hard, brittle, high mp, conducts when melted or dissolved</td></tr><tr><td><b>metallic</b></td><td>metal atoms in a sea of electrons; malleable, conducts</td></tr><tr><td><b>network</b></td><td>covalent bonds throughout; very hard, very high mp (diamond, SiO₂, SiC)</td></tr><tr><td><b>molecular</b></td><td>molecules held by IMFs; soft, low mp</td></tr></table>']];
+const TOUR_STEPS=[
+ ['#modes','Pick a mode: Types of Solids, Cell Builder, Cell Math, Ionic Crystals, X-ray Lab, or a 10-question Skill Check with a study plan.'],
+ ['#qArea','Answer here. Drag a 3-D unit cell to turn it, and tap an atom to see how much of it is inside the cell.'],
+ ['.btnrow','Check your answer. 💡 Hint gives a clue; 👀 Show Answer reveals it (no point). Then tap Next question, or New Question ↻ at the top to skip.'],
+ ['#refPanel','Open the Reference for the cubic cells, the density equation, holes, ionic structures and Bragg\'s law.'],
+ ['#videoPanel','Watch the matching Dr. Dan video, or read the OpenStax section.'],
+ ['#journey','Your XP, level and badges. Saved on this device.']];
+
+/* ============================ ENGINE ============================ */
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ui={};try{ui=JSON.parse(localStorage.getItem(GAME_KEY+'-ui')||'{}')}catch(e){}
+const saveUI=()=>{try{localStorage.setItem(GAME_KEY+'-ui',JSON.stringify(ui))}catch(e){}};
+const deep=new URLSearchParams(location.search).get('mode');
+const state={mode:MODES.some(m=>m.id===deep)?deep:MODES.some(m=>m.id===ui.mode)?ui.mode:MODES[0].id,course:'1A',q:null,sel:null,done:false,correct:0,streak:0,assist:0,quiz:null};
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹',CP=window.ChemParse||null;
+const parseNum=t=>CP?CP.parseValue(t):parseNumLocal(t),sfCount=s=>CP?CP.sfCount(s):sfCountLocal(s),fmt=(x,s=3)=>CP&&Number.isFinite(x)?CP.fmt(x,s):fmtLocal(x,s);
+function parseNumLocal(t){t=String(t).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>c==='⁻'?'-':c==='⁺'?'+':String(SUPS.indexOf(c))).replace(/\s+/g,'').replace(/[−–]/g,'-');
+ const m=t.match(/^([-+]?)((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:[xX×*·]10(?:\^|\*\*)?(?:\(([-+]?\d+)\)|([-+]?\d+))|[eE]([-+]?\d+))?$/);
+ if(!m)return NaN;return Number(m[1]+m[2].replace(/,/g,'')+'e'+(m[3]??m[4]??m[5]??0))}
+function sfCountLocal(s){let t=String(s).trim().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g,c=>c==='⁻'?'-':c==='⁺'?'+':String(SUPS.indexOf(c))).replace(/[\s,]/g,'').replace(/(?:[xX×*·]10(?:\^|\*\*)?\(?[-+−]?\d+\)?|[eE][-+−]?\d+)$/,'').replace(/^[-+−–]/,'');
+ if(!/^\d*\.?\d*$/.test(t)||!/\d/.test(t))return 0;if(t.includes('.'))return Math.max(1,t.replace('.','').replace(/^0+/,'').length);return Math.max(1,t.replace(/^0+/,'').replace(/0+$/,'').length)}
+function fmtLocal(x,s=3){if(!Number.isFinite(x))return '—';if(x===0)return '0';const r=Number(x.toPrecision(s)),e=Math.floor(Math.log10(Math.abs(r))),fx=r.toFixed(Math.max(0,s-1-e));
+ if(e>=5||e<=-4||e>=s||(!fx.includes('.')&&fx.endsWith('0'))){const [mm,p]=r.toExponential(s-1).split('e');return mm+' × 10'+String(Number(p)).replace(/[0-9-]/g,c=>c==='-'?'⁻':SUPS[c])}return fx}
+/* a plain answer like "200" that is correct to the right value counts (trailing-zero ambiguity), with a tip */
+function sfAmbigOK(raw,q){const t=String(raw).trim().replace(/,/g,'');return !!q.sf&&/^[1-9]\d*0$/.test(t)&&t.length>=q.sf&&Number(t)===Number(q.answer.toPrecision(q.sf))}
+function sfTip(q){const t=Number(q.answer.toPrecision(q.sf)),e=String(t).length-1,m=(t/10**e).toFixed(q.sf-1);
+ return `📝 ${t} counts. To show all ${q.sf} sig figs, write <b>${t}.</b> (with a decimal point) or <b>${m}×10${supn(e)}</b>: without the point, the trailing zero${String(t).match(/0+$/)[0].length>1?'s':''} in ${t} may not count as significant.`}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(window.ddParty&&ddParty.celebrate())return;const c=['#ff7d73','#70b7e8','#8fd8c8','#f7c968','#b9a3e6'];for(let i=0;i<50;i++){const p=document.createElement('i');p.className='confetti';p.style.left=Math.random()*100+'vw';p.style.background=c[i%5];p.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),3600)}}
+/* journey */
+const JK=GAME_KEY+'-journey',jBlank=()=>({xp:0,correct:0,best:0,modes:{},badges:{},quizBest:0});let J=jBlank();try{J=Object.assign(jBlank(),JSON.parse(localStorage.getItem(JK)||'{}'))}catch(e){}
+const BADGES=[['first','🌱 First Answer','Answer a question',j=>j.correct>=1],['ten','🔟 Ten Correct','10 on your own',j=>j.correct>=10],['fifty','🏅 Fifty Correct','50 on your own',j=>j.correct>=50],
+ ['s5','🔥 Hot Streak','5 in a row',j=>j.best>=5],['s10','⚡ On Fire','10 in a row',j=>j.best>=10],['builder','🧊 Cell Spinner','10 in Cell Builder',j=>(j.modes.build||0)>=10],
+ ['math','🧮 Density Detective','10 in Cell Math',j=>(j.modes.math||0)>=10],['xray','📡 Bragg Brag','10 in X-ray Lab',j=>(j.modes.xray||0)>=10],
+ ['skill','🎯 Skill Check 8+','8 or more of 10',j=>j.quizBest>=8],['all','🧭 Explorer','Every practice mode',j=>MODES.filter(m=>m.id!=='quiz').every(m=>j.modes[m.id])]];
+function saveJ(){try{localStorage.setItem(JK,JSON.stringify(J))}catch(e){}}
+function renderJ(){const l=Math.floor(J.xp/100)+1,i=J.xp%100;$('jChip').textContent=`Level ${l} • ${J.xp} XP`;$('lvl').textContent='Level '+l;$('xpFill').style.width=i+'%';$('xpTxt').textContent=i+' / 100 XP';
+ $('badges').innerHTML=BADGES.map(([id,t,d])=>`<div class="bdg ${J.badges[id]?'got':''}"><b>${t}</b>${d}</div>`).join('')}
+function badgeCheck(){BADGES.forEach(([id,t,,ok])=>{if(!J.badges[id]&&ok(J)){J.badges[id]=1;toast('Badge earned: '+t)}})}
+function award(assisted){const before=Math.floor(J.xp/100),m=state.mode==='quiz'?(state.q.from||'quiz'):state.mode;if(assisted)J.xp+=2;else{J.xp+=10+Math.min(state.streak,5)*2;J.correct++;J.best=Math.max(J.best,state.streak);J.modes[m]=(J.modes[m]||0)+1}
+ badgeCheck();if(Math.floor(J.xp/100)>before)toast('Level up!');saveJ();renderJ()}
+function stats(){[['nCorrect',state.correct],['nStreak',state.streak],['nAssist',state.assist]].forEach(([id,v])=>{const e=$(id);if(e.textContent!==String(v)){e.textContent=v;const p=e.parentElement;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}})}
+function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
+function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=1;if(!window.ddTrack)return;const m=MODES.find(x=>x.id===state.mode);
+ window.ddTrack({game:GAME_ID,course:state.course,mode:m?m.title:state.mode,topic:q.topic||(m?m.title:''),correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(state.t0||Date.now()))/1000)})}catch(e){}}
+function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;stats();fb('bad',msg)}
+function buildModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic" aria-hidden="true">${m.icon}</span><b>${m.title}</b><small>${m.short}</small></button>`).join('');
+ $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()})}
+function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
+
+/* ---------- 3-D unit cell viewer (drag to turn, tap an atom) ---------- */
+const VIEW={rx:-0.42,ry:0.62,space:false};
+const SPACE_R={sc:0.5,bcc:SQ3/4,fcc:SQ2/4};      /* r / a when atoms touch */
+function shade(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f<1?v*f:v+(255-v)*(f-1)))));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function project(p){let x=p[0]-.5,y=p[1]-.5,z=p[2]-.5;let c=Math.cos(VIEW.ry),s=Math.sin(VIEW.ry);[x,z]=[x*c+z*s,-x*s+z*c];c=Math.cos(VIEW.rx);s=Math.sin(VIEW.rx);[y,z]=[y*c-z*s,y*s+z*c];
+ const f=3.2/(3.2-z);return [150+x*150*f,150-y*150*f,z,f]}
+const SITECOL={corner:'#6aa9e0',edge:'#e09a52',face:'#5fbf6a',inside:'#9a7fd4'};
+function cellSVG(cell,reveal){const q=state.q;const sp=VIEW.space&&cell.space?SPACE_R[cell.space]:0;
+ let s='<svg viewBox="-10 -10 320 320" id="cellsvg" role="img" aria-label="3-D unit cell. Drag to turn it."><defs>';
+ const cols=reveal&&cell.kinds.length===1?Object.values(SITECOL):cell.kinds.map(k=>k.col);
+ cols.forEach((c,i)=>{s+=`<radialGradient id="ag${i}" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.55)}"/></radialGradient>`});
+ s+='</defs>';
+ const P=CORN.map(project),E=[[0,1],[0,2],[0,3],[1,4],[1,5],[2,4],[2,6],[3,5],[3,6],[4,7],[5,7],[6,7]];
+ const edges=E.map(([a,b])=>`<line x1="${P[a][0].toFixed(1)}" y1="${P[a][1].toFixed(1)}" x2="${P[b][0].toFixed(1)}" y2="${P[b][1].toFixed(1)}" stroke="#7d93a6" stroke-width="2"/>`).join('');
+ s+=edges;
+ if(cell.line&&reveal){const L=cell.line==='sc'?[[0,0,1],[1,0,1]]:cell.line==='bcc'?[[0,0,1],[1,1,0]]:[[0,0,1],[1,1,1]];const a=project(L[0]),b=project(L[1]);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#e0675a" stroke-width="4" stroke-dasharray="8 5"/>`}
+ const items=cell.atoms.map((a,i)=>{const pr=project(a.p);return {i,a,pr}}).sort((u,v)=>u.pr[2]-v.pr[2]);
+ for(const {i,a,pr} of items){const kd=cell.kinds[a.k]||cell.kinds[0];const site=siteOf(a.p);const gi=reveal&&cell.kinds.length===1?Object.keys(SITECOL).indexOf(site):a.k;
+  const R=(sp?sp:(kd.sz||.085))*150*pr[3];const hl=a.hl||state.tapped===i;
+  s+=`<circle data-i="${i}" cx="${pr[0].toFixed(1)}" cy="${pr[1].toFixed(1)}" r="${R.toFixed(1)}" fill="url(#ag${gi})" stroke="${hl?'#e0a93a':'#0003'}" stroke-width="${hl?4:1}" ${sp?'fill-opacity=".9"':''}/>`}
+ return s+'</svg>'}
+function viewerHTML(q){const c=q.cell;return `<div class="viewer" id="viewer"><div id="cellwrap">${cellSVG(c,false)}</div>
+ <div class="vctl"><button type="button" data-v="l" aria-label="Turn left">↺</button><button type="button" data-v="r" aria-label="Turn right">↻</button><button type="button" data-v="u" aria-label="Tilt">⤒</button>${c.space?`<button type="button" data-v="s" aria-pressed="${VIEW.space}">Space-filling</button>`:''}<button type="button" data-v="0">Reset</button></div>
+ <div class="legend">${c.kinds.map(k=>`<span><i class="dot" style="background:${k.col}"></i>${esc(k.lab)}</span>`).join('')}</div>
+ <div class="cellinfo" id="cellinfo" aria-live="polite">${c.noTap?'':'Tap an atom to see its share.'}</div></div>`}
+function paintCell(){const q=state.q;if(!q||!q.cell||!$('cellwrap'))return;$('cellwrap').innerHTML=cellSVG(q.cell,state.done)}
+function mountViewer(q){const w=$('viewer');if(!w)return;state.tapped=-1;VIEW.space=!!q.cell.spaceOn;const sb=w.querySelector('[data-v="s"]');if(sb)sb.setAttribute('aria-pressed',VIEW.space);paintCell();
+ w.querySelector('.vctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
+  if(v==='l')VIEW.ry-=0.35;else if(v==='r')VIEW.ry+=0.35;else if(v==='u')VIEW.rx=VIEW.rx<-0.9?0.2:VIEW.rx-0.35;else if(v==='0'){VIEW.rx=-0.42;VIEW.ry=0.62}else if(v==='s'){VIEW.space=!VIEW.space;b.setAttribute('aria-pressed',VIEW.space)}paintCell()};
+ let drag=null;const wrap=$('cellwrap');
+ wrap.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,moved:0,rx:VIEW.rx,ry:VIEW.ry};try{wrap.setPointerCapture(e.pointerId)}catch(_){} };
+ wrap.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));if(drag.moved<5)return;
+  VIEW.ry=drag.ry+dx*0.012;VIEW.rx=Math.max(-1.45,Math.min(1.45,drag.rx+dy*0.012));if(!paintCell.raf)paintCell.raf=requestAnimationFrame(()=>{paintCell.raf=0;paintCell()})};
+ wrap.onpointerup=e=>{const d=drag;drag=null;if(!d||d.moved>=5||q.cell.noTap)return;const el=document.elementFromPoint(e.clientX,e.clientY);const c=el&&el.closest&&el.closest('circle[data-i]');if(!c)return;
+  const i=+c.dataset.i,a=q.cell.atoms[i],site=siteOf(a.p),kd=q.cell.kinds[a.k];state.tapped=i;paintCell();
+  $('cellinfo').textContent=`${kd.lab[0].toUpperCase()+kd.lab.slice(1)} on ${site==='inside'?'the inside':'a '+site}: ${SHTXT[site]} of it is in this cell${site==='inside'?'':` (shared by ${site==='corner'?8:site==='edge'?4:2} cells)`}.`};
+ wrap.onpointercancel=()=>{drag=null}}
+
+/* ---------- Bragg lab drawing ---------- */
+function braggSVG(q,th){const W=360,H=230,D=56,k=D/q.d,lpx=q.lam*k,y1=95,y2=y1+D,X=170,T=rad(th),u=[Math.cos(T),Math.sin(T)],v=[Math.cos(T),-Math.sin(T)];
+ const Pp=[X,y1],Qp=[X,y2],L=150;let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Two layers of atoms with X-rays reflecting at ${th.toFixed(1)} degrees">`;
+ for(const y of [y1,y2,y2+D])for(let x=10;x<W;x+=34)s+=`<circle cx="${x}" cy="${y}" r="7" fill="#6aa9e0" stroke="#2f6fa8" stroke-width="1.2"/>`;
+ s+=`<line x1="${X+42}" y1="${y1}" x2="${X+42}" y2="${y2}" stroke="#5c6a75" stroke-width="1.5"/><text x="${X+47}" y="${(y1+y2)/2+5}" font-size="14" font-weight="800" fill="#22313b">d</text>`;
+ /* plane wave: phase at a point on the incoming ray = 2π (X·u)/λ; after reflecting at R: 2π (R·u + (X−R)·v)/λ */
+ function ray(R,inc,col){const dir=inc?u:v,sgn=inc?-1:1;let d='';for(let t=0;t<=L;t+=2){const p=[R[0]+sgn*dir[0]*(L-t)*(inc?1:0)+(inc?0:dir[0]*t),R[1]+sgn*dir[1]*(L-t)*(inc?1:0)+(inc?0:dir[1]*t)];
+   const ph=inc?2*Math.PI*(p[0]*u[0]+p[1]*u[1])/lpx:2*Math.PI*((R[0]*u[0]+R[1]*u[1])+((p[0]-R[0])*v[0]+(p[1]-R[1])*v[1]))/lpx;const nx=-dir[1],ny=dir[0],A=5*Math.sin(ph);d+=(d?'L':'M')+(p[0]+nx*A).toFixed(1)+' '+(p[1]+ny*A).toFixed(1)}
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4"/>`}
+ s+=ray(Pp,true,'#e0675a')+ray(Pp,false,'#e0675a')+ray(Qp,true,'#2f8fd0')+ray(Qp,false,'#2f8fd0');
+ /* extra path of the lower wave: from the foot of the perpendicular to Q and back */
+ const ds=D*Math.sin(T),A1=[Qp[0]-u[0]*ds,Qp[1]-u[1]*ds],B1=[Qp[0]+v[0]*ds,Qp[1]+v[1]*ds];
+ s+=`<path d="M${A1[0].toFixed(1)} ${A1[1].toFixed(1)}L${Qp[0]} ${Qp[1]}L${B1[0].toFixed(1)} ${B1[1].toFixed(1)}" fill="none" stroke="#f7c968" stroke-width="6" stroke-linecap="round" opacity=".85"/>`;
+ const dphi=2*Math.PI*2*q.d*Math.sin(T)/q.lam,I0=Math.pow(Math.cos(dphi/2),2);
+ s+=`<circle cx="${W-40}" cy="28" r="16" fill="rgba(247,201,104,${(0.08+0.92*Math.pow(I0,6)).toFixed(2)})" stroke="#c99a2e" stroke-width="2"/><text x="${W-40}" y="58" font-size="11" text-anchor="middle" font-weight="800" fill="#5c6a75">detector</text>`;
+ s+=`<text x="10" y="${H-6}" font-size="14" font-weight="800" fill="#22313b">θ = ${th.toFixed(1)}°</text>`;
+ return s+'</svg>'}
+function braggHTML(q){return `<div class="bragg"><div id="braggsvg">${braggSVG(q,state.theta)}</div><input type="range" class="slider" id="thIn" min="3" max="85" step="0.1" value="${state.theta}" aria-label="Angle theta in degrees">
+ <div class="readout" id="braggRead"></div><p class="tip">Yellow = the extra path of the lower (blue) wave: 2${I('d')} sin θ. The detector glows when the waves line up.</p></div>`}
+function paintBragg(){const q=state.q;$('braggsvg').innerHTML=braggSVG(q,state.theta);const pd=2*q.d*Math.sin(rad(state.theta));
+ $('braggRead').innerHTML=`θ = ${state.theta.toFixed(1)}° · extra path 2${I('d')} sin θ = ${pd.toFixed(0)} pm = ${(pd/q.lam).toFixed(2)} λ`}
+
+/* Skill Check: 10 questions from the five practice modes, then a study plan */
+const QUIZ_PLAN=['types','types','build','build','math','math','math','ionic','ionic','xray'];
+function startQuiz(){state.quiz={i:0,n:10,plan:shuf(QUIZ_PLAN.slice()),res:[]}}
+function makeQ(){if(state.mode!=='quiz')return GEN[state.mode]();if(!state.quiz)startQuiz();const from=state.quiz.plan[state.quiz.i],used=state.quiz.res.map(r=>r.topic);let q=GEN[from]();for(let k=0;k<30&&(used.includes(q.topic)||q.type==='bragg');k++)q=GEN[from]();q.from=from;q.qi=state.quiz.i;return q}
+function next(){if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n)return results();
+ const q=makeQ();state.q=q;state.sel=null;state.done=false;state.missed=false;state.t0=Date.now();$('modeTitle').textContent=MODES.find(m=>m.id===state.mode).title;
+ $('hintBox').className='hintbox';fb('','');$('nextBottom').classList.add('hidden');
+ let h=(state.mode==='quiz'?`<span class="qnum">Question ${state.quiz.i+1} of ${state.quiz.n}</span>`:'')+`<p class="prompt">${q.prompt}</p>${q.html?`<div class="qbox">${q.html}</div>`:''}`;
+ if(q.cell)h+=`<div class="qbox">${viewerHTML(q)}</div>`;
+ if(q.type==='mc')h+=`<div class="options">${q.options.map((o,i)=>`<button type="button" class="opt" aria-pressed="false" data-k="${esc(o)}"><span class="L" aria-hidden="true">${i+1}</span><span>${o}</span></button>`).join('')}</div>`;
+ else if(q.type==='bragg'){state.theta=Math.round((q.answer<25?q.answer+rnd(12,30):q.answer-rnd(10,18))*10)/10;h+=`<div class="qbox">${braggHTML(q)}</div>`}
+ else h+=`<div class="numrow"><input id="numIn" class="num" inputmode="decimal" autocomplete="off" placeholder="Your answer"><span class="unit">${q.unit||''}</span></div><p class="tip">${q.sf?`Scientific notation: type 6.02E23 or 6.02e-3. Round to <b>${q.sf} significant figures</b>.`:'Type a number.'}</p>`;
+ $('qArea').innerHTML=h;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=false;$(id).classList.remove('hidden')});
+ $('qArea').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(state.done)return;state.sel=b.dataset.k;$('qArea').querySelectorAll('.opt').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b);x.classList.remove('wrong')})});
+ if(q.cell)mountViewer(q);
+ if(q.type==='bragg'){paintBragg();$('thIn').oninput=e=>{if(state.done)return;state.theta=+e.target.value;paintBragg()}}
+ $('newBtn').textContent='New Question ↻';video();stats()}
+function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;ddLog(!revealed&&!state.missed,revealed?'shown':'');
+ $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===q.answer)b.classList.add('right')});
+ if($('numIn'))$('numIn').disabled=true;
+ if(q.type==='bragg'){if(revealed){state.theta=Math.round(q.answer*10)/10;$('thIn').value=state.theta}paintBragg();$('thIn').disabled=true}
+ if(q.cell){paintCell();if(q.cell.kinds.length===1&&$('cellinfo'))$('cellinfo').innerHTML=Object.entries(SITECOL).map(([k,c])=>`<span style="color:${shade(c,.75)}">● ${k}</span>`).join(' · ')}
+ if(state.mode==='quiz'&&state.quiz&&q.qi===state.quiz.i){state.quiz.res.push({topic:q.topic,from:q.from,ok:!revealed&&!state.missed});state.quiz.i++}
+ const rd=VIDEO_FOR[q.video]?'<button class="linkbtn" onclick="openVideo()">🎥 Review with Dr. Dan</button>':`<a href="${READ[q.sec][1]}" target="_blank" rel="noopener">📖 Read OpenStax ${q.sec}</a>`;
+ if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer} ${q.unit||''}</b><br>`:''}${q.why}<br><small>Assisted: no point this time. ${rd}</small>`);award(true)}
+ else{state.correct++;state.streak++;confetti();const st=q.type==='num'&&$('numIn')&&q.sf&&sfCount($('numIn').value)!==q.sf&&sfAmbigOK($('numIn').value,q)?`<div class="tip">${sfTip(q)}</div>`:'';fb('good',(state.missed?'✅ Got it. ':'✅ Correct! ')+q.why+st);award(state.missed)}
+ stats();const last=state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n;
+ $('nextBottom').textContent=last?'See my results →':'Next question →';$('nextBottom').classList.remove('hidden');$('newBtn').textContent=last?'See results →':'New Question ↻'}
+function check(){if(state.done)return;const q=state.q;if(!q)return;
+ if(q.type==='mc'){if(!state.sel)return fb('bad','Choose an answer first.');if(state.sel!==q.answer){$('qArea').querySelector(`.opt[data-k="${CSS.escape(state.sel)}"]`)?.classList.add('wrong');const pk=state.sel;state.sel=null;return miss('',(q.whyNot&&q.whyNot[pk]?'🔎 '+q.whyNot[pk]+'<br>':'🔎 Not quite. ')+'💡 '+q.hint)}return finish(false)}
+ if(q.type==='bragg'){const th=state.theta;if(Math.abs(th-q.answer)<=0.4)return finish(false);
+  const pd=2*q.d*Math.sin(rad(th)),m=pd/q.lam,nn=Math.round(m);
+  if(Math.abs(m-nn)<0.03&&nn>=1&&nn!==q.n)return miss('order',`🔎 That is a bright spot, but it is the n = ${nn} one (2${I('d')} sin θ = ${nn}λ). Find the n = ${q.n} spot.`);
+  return miss('',`🔎 Not yet: the extra path is ${m.toFixed(2)} λ. It needs to be exactly ${q.n} λ. ${m<q.n?'Make the angle bigger.':'Make the angle smaller.'}`)}
+ const raw=$('numIn').value,v=parseNum(raw);
+ if(isNaN(v))return fb('bad',CP?CP.notNumberMsg(raw,'2.45 or 6.02E23'):'Type a number, e.g. 362 or 8.93.');
+ const target=q.sf&&q.answer!==0?Number(q.answer.toPrecision(q.sf)):q.answer;
+ if(Math.abs(v-q.answer)>Math.max(Math.abs(q.answer)*(q.tol??0.01),q.abs??1e-9)&&Math.abs(v-target)>Math.abs(target)*1e-9){
+  const tr=(q.traps||[]).find(([x])=>Number.isFinite(x)&&Math.abs(x-q.answer)>Math.abs(q.answer)*0.02&&Math.abs(v-x)<=Math.max(Math.abs(x)*0.015,0.005));if(tr)return miss('trap',tr[1]+' 💡 '+q.hint);
+  return miss('','🔎 Not quite. 💡 '+q.hint)}
+ if(q.sf&&q.answer!==0&&sfCount(raw)!==q.sf&&!sfAmbigOK(raw,q)){if(!state.missed){state.missed=true;ddLog(false,'sigfigs')}return fb('bad',CP?CP.sfCloseMsg(raw,q.sf,esc(fmt(q.answer,q.sf))+(q.unit?" "+q.unit:"")):`✏️ Your math is right! Now round to <b>${q.sf} significant figures</b>.`)}
+ finish(false)}
+function results(){const z=state.quiz,s=z.res.filter(r=>r.ok).length;state.done=true;state.q=null;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).classList.add('hidden'));$('nextBottom').classList.add('hidden');$('hintBox').className='hintbox';fb('','');
+ const missed={};z.res.forEach(r=>{if(!r.ok)(missed[r.topic]=missed[r.topic]||{n:0,from:r.from}).n++});
+ const plan=Object.entries(missed).map(([t,v])=>`<li><b>${esc(t)}</b>${v.n>1?` (×${v.n})`:''}: practice in <button type="button" class="linkbtn" data-go="${v.from}">${MODES.find(m=>m.id===v.from).icon} ${MODES.find(m=>m.id===v.from).title}</button></li>`).join('');
+ $('qArea').innerHTML=`<div class="results"><p class="prompt">Skill Check done!</p><div class="score">${s} / ${z.n}</div><p>${s>=9?'Outstanding. You own this chapter.':s>=8?'Great work: ready for the exam.':s>=6?'Close! Practice the topics below.':'Good start. Work through the topics below, then try again.'}</p>
+  ${plan?`<p><b>Your study plan:</b></p><ul class="plan">${plan}</ul>`:'<p>No misses. 🎉</p>'}<button type="button" class="btn check" id="again">Start a new Skill Check</button></div>`;
+ $('qArea').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.go;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()});
+ $('again').onclick=()=>{startQuiz();next();goTop()};$('newBtn').textContent='New Skill Check ↻';
+ if(s>J.quizBest){J.quizBest=s;badgeCheck();saveJ();renderJ()}
+ if(s>=8){if(window.ddParty&&ddParty.big)ddParty.big();confetti()}}
+function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+state.q.hint+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:` <a href="${READ[state.q.sec][1]}" target="_blank" rel="noopener">📖 OpenStax ${state.q.sec}</a>`);$('hintBox').className='hintbox on'}
+/* matched video, or the OpenStax section when Dr. Dan has no matching video */
+const mmss=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function video(){const q=state.q;if(!q)return;const v=VIDEO_FOR[q.video],r=READ[q.sec];
+ $('vidCard').innerHTML=(v?`<small>🎯 Matched to this question</small><b>${esc(v[2])}</b><div class="tip">Starts at ${mmss(v[1])}</div>`:`<small>📖 No Dr. Dan video for this one yet</small>`)+`<div class="tip"><a href="${r[1]}" target="_blank" rel="noopener">Read OpenStax ${esc(r[0])}</a></div>`;
+ $('vwrap').classList.toggle('hidden',!v);const src=v?`https://www.youtube.com/embed/${v[0]}?start=${v[1]}&rel=0`:'';
+ $('player').dataset.want=src;if(v&&$('videoPanel').open&&$('player').src!==src)$('player').src=src}
+function openVideo(){$('videoPanel').open=true;if($('player').dataset.want)$('player').src=$('player').dataset.want;if(window.ddView)ddView.reveal($('videoPanel'),{block:'start'})}
+$('videoPanel').addEventListener('toggle',()=>{if($('videoPanel').open&&!$('player').src&&$('player').dataset.want)$('player').src=$('player').dataset.want});
+$('refBody').innerHTML=REFERENCE.map(([t,d])=>`<div class="refcard"><b>${t}</b><div>${d}</div></div>`).join('');
+function revealFb(){if(!window.ddView||!$('fb').innerHTML)return;const nb=$('nextBottom');ddView.reveal(nb.classList.contains('hidden')?$('fb'):nb,{keep:$('qArea').querySelector('.prompt')||$('practice')})}/* show Next too, so it is not hidden under a phone's browser bar */
+function checkShow(){check();revealFb()}
+$('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;
+$('showBtn').onclick=()=>{if(!state.done){finish(true);revealFb()}};
+$('newBtn').onclick=()=>{if(state.mode==='quiz'&&(!state.quiz||(state.quiz.i>=state.quiz.n&&!state.q)))startQuiz();next()};
+$('nextBottom').onclick=()=>{next();goTop();setTimeout(()=>{const f=$('qArea').querySelector('.opt,#numIn,#thIn');if(f)f.focus({preventScroll:true})},300)};
+{let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ()}}
+if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target.tagName;
+ if(t==='INPUT'){if(e.key==='Enter'&&(e.target.id==='numIn'||e.target.id==='thIn')){e.preventDefault();state.done?$('nextBottom').click():checkShow()}return}
+ if(t==='TEXTAREA'||t==='SELECT'||e.target.isContentEditable)return;
+ const bs=[...$('qArea').querySelectorAll('.opt')];if(/^[1-9]$/.test(e.key)&&bs[e.key-1]&&!bs[e.key-1].disabled){bs[e.key-1].click();return}
+ if(e.key==='Enter'&&!/^(BUTTON|SUMMARY|A)$/.test(t)){e.preventDefault();state.done?(state.q?$('nextBottom').click():null):checkShow()}});
+/* Self-audit: run audit() in the console (tools/check.js does much more) */
+function audit(n=200){const bad=[],note=m=>{if(bad.length<40)bad.push(m)};
+ for(const m of MODES){if(m.id==='quiz')continue;for(let i=0;i<n;i++){let q;try{q=GEN[m.id]()}catch(e){note(m.id+': throws '+e.message);break}
+   if(!q.prompt||!q.hint||!q.why)note(m.id+': missing prompt/hint/why');if(q.video&&!VIDEO_FOR[q.video])note(m.id+': unknown video '+q.video);if(!READ[q.sec])note(m.id+': no section');
+   if(q.type==='mc'){if(!q.options.includes(q.answer))note(m.id+': answer not in options ('+q.answer+')');if(new Set(q.options).size!==q.options.length)note(m.id+': duplicate options');if(q.options.length<2)note(m.id+': too few options');
+    q.options.forEach(o=>{if(o!==q.answer&&!(q.whyNot&&q.whyNot[o]))note(m.id+': no why-not for '+o)})}
+   else if(q.type==='num'){if(!Number.isFinite(q.answer))note(m.id+': non-finite answer');else if(q.sf){const sh=fmt(q.answer,q.sf);if(sfCount(sh)!==q.sf||Math.abs(parseNum(sh)-q.answer)>Math.abs(q.answer)*(q.tol??0.01))note(m.id+': displayed answer '+sh+' would not pass')}}
+   else if(q.type!=='bragg')note(m.id+': unknown type '+q.type)}}
+ return bad.length?bad:'OK · '+(MODES.length-1)+' modes × '+n+' questions'}
+buildModes();renderJ();if(state.mode==='quiz')startQuiz();next();
+if(window.ddTour)ddTour.init({id:'solids',button:'#tourSlot',steps:TOUR_STEPS,isNew:()=>!J.xp&&!J.correct&&!deep});
+/* 📺 Present to class (present.js): ?present or Shift+P sends multiple-choice questions to the Final Boss Class Game.
+   Questions that need the 3-D viewer or the Bragg slider are skipped (the Class Game shows text and pictures only). */
+function cgpMake(n){const out=[],seen=new Set(),mc=MODES.filter(m=>m.id!=='quiz');
+ for(let k=0;k<n*25&&out.length<n;k++){const m=mc[k%mc.length];let q;try{q=GEN[m.id]()}catch(e){continue}if(!q||q.type!=='mc'||q.cell||!Array.isArray(q.options))continue;
+  const wrong=q.options.filter(o=>o!==q.answer);if(wrong.length<3||seen.has(q.prompt+q.answer))continue;seen.add(q.prompt+q.answer);const w3=shuf(wrong).slice(0,3);
+  out.push({t:q.topic||m.title,q:q.prompt+(q.html?`<div>${q.html}</div>`:''),c:[q.answer,...w3],x:['',...w3.map(o=>(q.whyNot&&q.whyNot[o])||'')],h:q.hint,w:q.why})}
+ return out}
+addEventListener('DOMContentLoaded',()=>{if(window.CGPresent)CGPresent.init({src:GAME_NAME,icon:GAME_ICON,get course(){return state.course},make:cgpMake,hostIn:'#qArea'})});
+</script>
+</body></html>

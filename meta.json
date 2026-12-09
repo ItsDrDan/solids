@@ -1,0 +1,21 @@
+{
+  "title": "Cell Block Party! — ItsDrDan",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 1A",
+  "description": "Solids and unit cells for CHEM 1A (OpenStax Chemistry 2e 10.5–10.6). Five modes: Types of Solids (ionic, metallic, covalent network, molecular; properties, melting points, crystalline vs. amorphous, defects, forms of carbon, doping), Cell Builder (drag-to-turn 3-D simple cubic, BCC and FCC cells; count atoms, coordination number, a vs. r, packing efficiency, closest packing), Cell Math (edge, radius, density, identify the metal, atoms per cell), Ionic Crystals (formula from a 3-D unit cell, rock salt, CsCl, zinc blende, fluorite, holes, radius ratio rule, ionic edge and density) and X-ray Lab (Bragg slider, nλ = 2d sin θ), plus a 10-question Skill Check with a study plan.",
+  "tags": ["chemistry", "CHEM 1A", "solids", "types of solids", "unit cell", "simple cubic", "body-centered cubic", "face-centered cubic", "closest packing", "coordination number", "packing efficiency", "density", "ionic crystals", "holes", "radius ratio", "X-ray diffraction", "Bragg's law", "skill check"],
+  "version": "1.0",
+  "status": "working",
+  "provides": [
+    {
+      "what": "Drag-to-turn 3-D unit cell viewer (SVG, no library): atoms at fractional positions, depth-sorted shaded spheres, space-filling toggle, tap an atom for its corner/edge/face/inside share",
+      "where": "index.html (cellSVG, viewerHTML, mountViewer; positions CORN/FACE/EDGE/BODY/TET4/TET8 and STRUCTS in the CORE block)",
+      "use": "Give a question cell:{atoms:[{p:[x,y,z],k}], kinds:[{lab,col,sz}]} and call mountViewer(q) after rendering"
+    },
+    {
+      "what": "Bragg's law slider lab: two layers of atoms, incoming and reflected waves with the right phase, the 2d sin θ extra path highlighted and a detector that glows at nλ",
+      "where": "index.html (braggSVG, braggHTML, paintBragg)",
+      "use": "Question type 'bragg' with d, lam (pm), n; grade the slider angle within ±0.4°"
+    }
+  ]
+}
