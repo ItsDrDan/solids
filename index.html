@@ -48,7 +48,8 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 #practice{grid-area:card;position:relative;overflow:hidden}#refPanel{grid-area:ref}#journey{grid-area:jour}#videoPanel{grid-area:vid}
 #practice:before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#e0675a,#f7c968,#43b6a8,#2f8fd0,#ad8cce)}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.toprow h2{margin:0;font-size:27px;font-weight:900}
+.toprow h2{margin:0;font-size:27px;font-weight:900;flex:1 1 auto}.toprow #newBtn{flex:none}
+.modes>.dd-group{grid-column:1/-1;margin:6px 0 0}.modes>.dd-group:first-child{margin-top:0}
 .stats{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .stat{display:inline-flex;flex-direction:column;align-items:center;min-width:76px;padding:5px 10px;border-radius:14px;line-height:1.05}
 .stat b{font-size:22px;font-weight:900}.stat small{font-size:11.5px;font-weight:800;color:#4c5a65}
@@ -129,7 +130,9 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 @media(max-width:700px){.app{padding:10px}.hero{padding:12px 14px}.subtitle{display:none}.logo{width:68px;flex-basis:68px}.options{grid-template-columns:1fr}.stats{width:100%}.stat{flex:1}
  .btnrow{grid-template-columns:1fr 1fr}.btnrow .check{grid-column:1/-1}.toprow h2{font-size:23px}.prompt{font-size:18px}.qbox{padding:10px;font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="https://itsdrdan.github.io/games/brand/itsdrdan.css">
+</head><body>
 <div class="toast" id="toast" role="status"></div>
 <div class="app">
 <section class="hero"><div>
@@ -139,26 +142,28 @@ details.howto ul{margin:0 18px 14px;padding-left:22px;line-height:1.6}
 </div>
 <div class="logo" aria-hidden="true"><img src="assets/logo.webp" alt="" width="104" height="104"></div>
 </section>
-<div class="howto-row"><details class="howto"><summary>📘 How to use this game</summary><ul>
- <li><b>Pick a mode</b> below. <b>🎯 Skill Check</b> gives you a study plan.</li>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick a mode</span></li><li><i>2</i><span>Answer, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b>💡 Hint</b></span></li></ol>
+<div class="dd-help"><div id="tourSlot"></div><details class="dd-tips"><summary>More tips</summary><ul>
+ <li><b>Pick a mode</b> below: <b>Practice</b> first, then <b>Test yourself</b>. <b>🎯 Skill Check</b> gives you a study plan.</li>
  <li><b>Drag</b> a unit cell to turn it. <b>Tap an atom</b> to see how much of it is inside.</li>
  <li><b>Answer</b>, then press <b>Check Answer</b>. Wrong? Read why, then try again.</li>
- <li><b>💡 Hint</b> gives a clue. <b>👀 Show Answer</b> reveals it but earns no point.</li></ul></details><span id="tourSlot"></span></div>
+ <li><b>💡 Hint</b> gives a clue. <b>👀 Show answer</b> reveals it but earns no point.</li>
+ <li><b>Skip ↻</b> gives you a different question (not in the Skill Check).</li></ul></details></div>
 <nav class="modes" id="modes" aria-label="Choose a mode"></nav>
 <div class="main">
 <section class="card" id="practice">
- <div class="toprow"><h2 id="modeTitle">Mode</h2><div class="stats">
+ <div class="toprow"><h2 id="modeTitle">Mode</h2><button type="button" class="dd-btn-quiet" id="newBtn">Skip ↻</button><div class="stats">
   <span class="stat s1"><b id="nCorrect">0</b><small>✅ Correct</small></span><span class="stat s2"><b id="nStreak">0</b><small>🔥 Streak</small></span><span class="stat s3"><b id="nAssist">0</b><small>👀 Assisted</small></span>
-  <button class="btn dark" id="newBtn">New Question ↻</button></div></div>
+  </div></div>
  <div id="qArea"></div>
- <div class="btnrow"><button class="btn check" id="checkBtn">Check Answer</button><button class="btn hint" id="hintBtn">💡 Hint</button><button class="btn show" id="showBtn">👀 Show Answer</button></div>
+ <div class="btnrow dd-answer"><button class="btn check dd-btn" id="checkBtn">Check Answer</button><button class="btn hint dd-btn-soft dd-hint" id="hintBtn">💡 Hint</button><button class="btn show dd-btn-soft dd-show" id="showBtn">👀 Show answer</button></div>
  <div class="hintbox" id="hintBox"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>
- <button class="btn dark hidden" id="nextBottom">Next question →</button>
+ <button type="button" class="btn dd-btn dd-wide hidden" id="nextBottom">Next question →</button>
 </section>
 <details class="card side" id="refPanel"><summary>🧠 Reference</summary><div class="body" id="refBody"></div></details>
 <details class="card side" id="journey"><summary>🧭 Chemistry Journey <span class="badge" id="jChip" style="margin-left:auto;margin-right:6px">Level 1</span></summary><div class="body">
  <div class="xprow"><span id="lvl">Level 1</span><div class="track"><div class="fill" id="xpFill"></div></div><span id="xpTxt">0 / 100 XP</span></div>
- <div class="badges" id="badges"></div><button class="btn" id="resetBtn" style="margin-top:10px;font-size:14px;min-height:40px;background:#fff;border:2px solid #d5dce2">Reset progress</button></div></details>
+ <div class="badges" id="badges"></div><button type="button" class="dd-btn-quiet" id="resetBtn" style="margin-top:10px">Reset progress</button></div></details>
 <details class="card side" id="videoPanel"><summary>🎥 Learn with Dr. Dan</summary><div class="body"><div class="vidcard" id="vidCard"></div><div class="vwrap" id="vwrap"><iframe id="player" title="Dr. Dan video" loading="lazy" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div></div></details>
 </div></div>
 <script>
@@ -629,9 +634,11 @@ const REFERENCE=[
  ["Bragg's law",EQ(`${I('n')}λ = 2${I('d')} sin θ`)+`${I('d')} = spacing between layers, θ = angle between the beam and the layers, ${I('n')} = 1, 2, 3… Use degree mode.`],
  ['Types of solids','<table><tr><td><b>ionic</b></td><td>ions; hard, brittle, high mp, conducts when melted or dissolved</td></tr><tr><td><b>metallic</b></td><td>metal atoms in a sea of electrons; malleable, conducts</td></tr><tr><td><b>network</b></td><td>covalent bonds throughout; very hard, very high mp (diamond, SiO₂, SiC)</td></tr><tr><td><b>molecular</b></td><td>molecules held by IMFs; soft, low mp</td></tr></table>']];
 const TOUR_STEPS=[
- ['#modes','Pick a mode: Types of Solids, Cell Builder, Cell Math, Ionic Crystals, X-ray Lab, or a 10-question Skill Check with a study plan.'],
+ ['.dd-tips','New here? The 3 steps above say how to play. <b>More tips</b> has the longer how-to.'],
+ ['#modes','The modes go in order: <b>Practice</b> (Types of Solids, Cell Builder, Cell Math, Ionic Crystals, X-ray Lab), then <b>Test yourself</b> with a 10-question Skill Check and a study plan.'],
  ['#qArea','Answer here. Drag a 3-D unit cell to turn it, and tap an atom to see how much of it is inside the cell. In Stack the layers, tap A, B or C to build closest-packed layers (↶ Undo takes one back).'],
- ['.btnrow','Check your answer. 💡 Hint gives a clue; 👀 Show Answer reveals it (no point). Then tap Next question, or New Question ↻ at the top to skip.'],
+ ['.btnrow','<b>Check Answer</b> when you are ready. <b>💡 Hint</b> gives a clue; <b>👀 Show answer</b> reveals it (no point). After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['#newBtn','Want a different question? Tap <b>Skip ↻</b>. (Not in the Skill Check.)'],
  ['#refPanel','Open the Reference for the cubic cells, the density equation, holes, ionic structures and Bragg\'s law.'],
  ['#videoPanel','Watch the matching Dr. Dan video, or read the OpenStax section.'],
  ['#journey','Your XP, level and badges. Saved on this device.']];
@@ -674,7 +681,8 @@ function fb(k,h){$('fb').className='fb '+k;$('fb').innerHTML=h}
 function ddLog(ok,slip){try{const q=state.q;if(!q||q.ddLogged)return;q.ddLogged=1;if(!window.ddTrack)return;const m=MODES.find(x=>x.id===state.mode);
  window.ddTrack({game:GAME_ID,course:state.course,mode:m?m.title:state.mode,topic:q.topic||(m?m.title:''),correct:!!ok,slip:ok?'':(slip||'other'),sec:Math.round((Date.now()-(state.t0||Date.now()))/1000)})}catch(e){}}
 function miss(slip,msg){if(!state.missed){state.missed=true;ddLog(false,slip)}state.streak=0;stats();fb('bad',msg)}
-function buildModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}</b><small>${m.short}</small></button>`).join('');
+const MODE_GROUPS=[['Practice',['types','build','math','ionic','xray']],['Test yourself',['quiz']]];/* Learn → Practice → Test yourself (button standard 2026-12-08): this game has no Learn modes */
+function buildModes(){$('modes').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button type="button" class="mode ${m.id===state.mode?'on':''}" aria-pressed="${m.id===state.mode}" data-m="${m.id}" style="--mb:${m.mb};--ma:${m.ma}"><span class="ic art" aria-hidden="true"><img src="assets/mode-${m.id}.webp" alt="" onerror="this.parentNode.classList.remove('art');this.parentNode.textContent='${m.icon}'"></span><b>${m.title}</b><small>${m.short}</small></button>`).join('')).join('');
  $('modes').querySelectorAll('.mode').forEach(b=>b.onclick=()=>{state.mode=b.dataset.m;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()})}
 function goTop(){if(window.ddView){ddView.toQuestion($('practice'),{behavior:'auto'});if(!ddView.inCanvas())setTimeout(()=>ddView.toQuestion($('practice'),{behavior:'auto'}),250)}}
 
@@ -760,8 +768,10 @@ function next(){if(state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n)r
  if(q.type==='stack'){paintStack();$('qArea').querySelector('.stackctl').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||state.done)return;const L=b.dataset.s;
    if(L==='undo'){if(state.stack.length>1)state.stack.pop()}else if(state.stack.length<4&&L!==state.stack[state.stack.length-1])state.stack.push(L);fb('','');paintStack()}}
  if(q.type==='bragg'){paintBragg();$('thIn').oninput=e=>{if(state.done)return;state.theta=+e.target.value;paintBragg()};$('qArea').querySelector('.nudge').onclick=e=>{const b=e.target.closest('button');if(!b||state.done)return;state.theta=Math.min(85,Math.max(3,Math.round((state.theta+ +b.dataset.n)*10)/10));$('thIn').value=state.theta;paintBragg()}}
- $('newBtn').textContent='New Question ↻';video();stats()}
-function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;ddLog(!revealed&&!state.missed,revealed?'shown':'');
+ syncSkip();video();stats()}
+/* one filled button at a time (button standard 2026-12-08): after Check, Check/Hint/Show hide and Next question → shows under the explanation; quiet Skip ↻ only before checking, never in the Skill Check */
+function syncSkip(){$('newBtn').hidden=state.done||state.mode==='quiz'}
+function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>{$(id).disabled=true;$(id).classList.add('hidden')});const q=state.q;ddLog(!revealed&&!state.missed,revealed?'shown':'');
  $('qArea').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.k===q.answer)b.classList.add('right')});
  if($('numIn'))$('numIn').disabled=true;
  if(q.type==='stack'){if(revealed)state.stack=q.answer.split('');paintStack()}
@@ -772,7 +782,7 @@ function finish(revealed){state.done=true;['checkBtn','hintBtn','showBtn'].forEa
  if(revealed){state.assist++;state.streak=0;fb('good',`👀 ${q.type==='num'?`Answer: <b>${q.sf?fmt(q.answer,q.sf):q.answer}${q.unit==='°'?'°':q.unit?' '+q.unit:''}</b><br>`:''}${q.why}<br><small>Assisted: no point this time. ${rd}</small>`);award(true)}
  else{state.correct++;state.streak++;confetti();const st=q.type==='num'&&$('numIn')&&q.sf&&sfCount($('numIn').value)!==q.sf&&sfAmbigOK($('numIn').value,q)?`<div class="tip">${sfTip(q)}</div>`:'';fb('good',(state.missed?'✅ Got it. ':'✅ Correct! ')+q.why+st);award(state.missed)}
  stats();const last=state.mode==='quiz'&&state.quiz&&state.quiz.i>=state.quiz.n;
- $('nextBottom').textContent=last?'See my results →':'Next question →';$('nextBottom').classList.remove('hidden');$('newBtn').textContent=last?'See results →':'New Question ↻'}
+ $('nextBottom').textContent=last?'See my results →':'Next question →';$('nextBottom').classList.remove('hidden');syncSkip()}
 function check(){if(state.done)return;const q=state.q;if(!q)return;
  if(q.type==='mc'){if(!state.sel)return fb('bad','Choose an answer first.');if(state.sel!==q.answer){$('qArea').querySelector(`.opt[data-k="${CSS.escape(state.sel)}"]`)?.classList.add('wrong');const pk=state.sel;state.sel=null;return miss('',(q.whyNot&&q.whyNot[pk]?'🔎 '+q.whyNot[pk]+'<br>':'🔎 Not quite. ')+'💡 '+q.hint)}return finish(false)}
  if(q.type==='stack'){const st=state.stack;if(st.length<4)return fb('bad','Add all 4 layers first: tap A, B or C.');const w=st.join(''),isH=w[2]===w[0]&&w[3]===w[1],isC=new Set(st.slice(0,3)).size===3&&w[3]===w[0];
@@ -796,7 +806,7 @@ function results(){const z=state.quiz,s=z.res.filter(r=>r.ok).length;state.done=
  $('qArea').innerHTML=`<div class="results"><p class="prompt">Skill Check done!</p><div class="score">${s} / ${z.n}</div><p>${s>=9?'Outstanding. You own this chapter.':s>=8?'Great work: ready for the exam.':s>=6?'Close! Practice the topics below.':'Good start. Work through the topics below, then try again.'}</p>
   ${plan?`<p><b>Your study plan:</b></p><ul class="plan">${plan}</ul>`:'<p>No misses. 🎉</p>'}<button type="button" class="btn check" id="again">Start a new Skill Check</button></div>`;
  $('qArea').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{state.mode=b.dataset.go;ui.mode=state.mode;saveUI();state.quiz=null;buildModes();next();goTop()});
- $('again').onclick=()=>{startQuiz();next();goTop()};$('newBtn').textContent='New Skill Check ↻';
+ $('again').onclick=()=>{startQuiz();next();goTop()};syncSkip();
  if(s>J.quizBest){J.quizBest=s;badgeCheck();saveJ();renderJ()}
  if(s>=8){if(window.ddParty&&ddParty.big)ddParty.big();confetti()}}
 function hint(){if(state.done||!state.q)return;$('hintBox').innerHTML='💡 '+state.q.hint+(VIDEO_FOR[state.q.video]?` <button class="linkbtn" onclick="openVideo()">🎥 Watch Dr. Dan explain it</button>`:` <a href="${READ[state.q.sec][1]}" target="_blank" rel="noopener">📖 OpenStax ${state.q.sec}</a>`);$('hintBox').className='hintbox on'}
@@ -813,7 +823,7 @@ function revealFb(){if(!window.ddView||!$('fb').innerHTML)return;const nb=$('nex
 function checkShow(){check();revealFb()}
 $('checkBtn').onclick=checkShow;$('hintBtn').onclick=hint;
 $('showBtn').onclick=()=>{if(!state.done){finish(true);revealFb()}};
-$('newBtn').onclick=()=>{if(state.mode==='quiz'&&(!state.quiz||(state.quiz.i>=state.quiz.n&&!state.q)))startQuiz();next()};
+$('newBtn').onclick=()=>{if(state.done||state.mode==='quiz')return;next();setTimeout(()=>{const f=$('qArea').querySelector('.opt,#numIn,#thIn');if(f&&!matchMedia('(max-width:700px)').matches)f.focus({preventScroll:true})},50)};
 $('nextBottom').onclick=()=>{next();goTop();setTimeout(()=>{const f=$('qArea').querySelector('.opt,#numIn,#thIn');if(f)f.focus({preventScroll:true})},300)};
 {let armed=0;$('resetBtn').onclick=()=>{if(!armed){$('resetBtn').textContent='Tap again to confirm';armed=setTimeout(()=>{armed=0;$('resetBtn').textContent='Reset progress'},4000);return}clearTimeout(armed);armed=0;J=jBlank();saveJ();$('resetBtn').textContent='Reset progress';renderJ()}}
 if(!matchMedia('(max-width:1000px)').matches){$('journey').open=true;$('videoPanel').open=true}
